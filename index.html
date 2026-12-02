@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SAJNAARA JEWELLERY | Indian Artificial Jewellery</title>
+  <meta name="description" content="Shop earrings, bangles, bracelets, rings and hair accessories in traditional Indian styles from Sajnaara Jewellery. Order directly on WhatsApp.">
+  <meta name="theme-color" content="#FBF7EF">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SAJNAARA JEWELLERY">
+  <meta property="og:description" content="Indian artificial jewellery. Earrings, bangles, bracelets, rings and hair accessories. Order directly on WhatsApp.">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="page-home">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Header is injected here by js/components.js -->
+  <div id="site-header"></div>
+
+  <main id="main">
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Jewellery for the days you dress up</h1>
+          <p class="hero-lead">Earrings, bangles, bracelets, rings and hair accessories in traditional Indian designs. Choose your pieces and order directly on WhatsApp.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="shop.html">Shop the collection</a>
+            <a class="btn btn-outline" href="#" data-wa-link data-wa-message="Hi Sajnaara Jewellery, I would like to place an order.">Order on WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="arch-frame">
+            <div class="arch">
+              <!-- Replace by saving your own photo as assets/images/hero/hero.jpg (portrait, about 900 x 1200 px) -->
+              <span class="arch-placeholder">Hero photograph<br>assets/images/hero/hero.jpg</span>
+              <img src="assets/images/hero/hero.jpg" alt="Featured jewellery from the Sajnaara collection" width="900" height="1200" fetchpriority="high" onerror="this.remove()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIES (filled by js/home.js) -->
+    <section class="section" aria-labelledby="cat-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="cat-title">Shop by category</h2>
+            <p>Find the piece that completes your outfit.</p>
+          </div>
+        </div>
+        <div class="category-grid" id="categoryGrid"></div>
+      </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS (filled by js/home.js) -->
+    <section class="section section--tint" aria-labelledby="featured-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="featured-title">Bestsellers and new arrivals</h2>
+            <p>Our most-loved pieces, ready to order.</p>
+          </div>
+        </div>
+        <div class="product-grid product-grid--featured" id="featuredGrid"></div>
+        <noscript><p class="notice">Please turn on JavaScript to browse our products.</p></noscript>
+        <div class="section-foot">
+          <a class="btn btn-outline" href="shop.html">View all jewellery</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRAND STORY (edit this wording to match your brand) -->
+    <section class="section story section--champagne" aria-labelledby="story-title">
+      <div class="container story-inner">
+        <h2 id="story-title">Inspired by traditional Indian adornment</h2>
+        <p>Sajnaara Jewellery brings together artificial jewellery in classic Indian styles: jhumkas, kadas, kundan-look bangles and statement hair pieces. Each design is chosen to look rich, feel light and complete your festive outfit.</p>
+        <a class="btn btn-outline" href="about.html">Read our story</a>
+      </div>
+    </section>
+
+    <!-- REASSURANCE (edit this wording to match your business) -->
+    <section class="section" aria-labelledby="trust-title">
+      <div class="container">
+        <h2 id="trust-title" class="sr-only">Why shop with Sajnaara</h2>
+        <div class="trust-grid">
+          <div class="trust-item">
+            <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+            <div>
+              <h3>Order on WhatsApp</h3>
+              <p>Add pieces to your cart and send the order to us in one tap. We confirm details and delivery with you directly.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9l4-6Z"/><path d="M2 9h20M9 3l3 6 3-6M12 21 9 9m3 12 3-12"/></svg>
+            <div>
+              <h3>Care guidance</h3>
+              <p>Simple storage and wearing tips on our policies page help your jewellery stay beautiful for longer.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>
+            <div>
+              <h3>Clear policies</h3>
+              <p>Shipping, returns and care information is written in plain words, so you know what to expect before you order.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO ORDER -->
+    <section class="section section--tint" aria-labelledby="steps-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="steps-title">How to order</h2>
+            <p>No account and no online payment form. Just three steps.</p>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Choose your pieces</h3>
+            <p>Browse the collection and add what you like to your cart.</p>
+          </li>
+          <li>
+            <h3>Send your order</h3>
+            <p>Enter your name and delivery address, then tap the WhatsApp button. Your cart opens as a ready-written message.</p>
+          </li>
+          <li>
+            <h3>We confirm</h3>
+            <p>We reply with your total, delivery time and payment details.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- WHATSAPP CALL TO ACTION -->
+    <section class="section cta-band" aria-labelledby="cta-title">
+      <div class="container">
+        <h2 id="cta-title">Not sure which piece to pick?</h2>
+        <p>Send us a photo of your outfit on WhatsApp and we will suggest matching jewellery.</p>
+        <a class="btn btn-whatsapp" href="#" data-wa-link data-wa-message="Hi Sajnaara Jewellery, I need help choosing jewellery for an outfit.">Chat with us on WhatsApp</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer is injected here by js/components.js -->
+  <div id="site-footer"></div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script src="js/whatsapp.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/home.js" defer></script>
+</body>
+</html>
