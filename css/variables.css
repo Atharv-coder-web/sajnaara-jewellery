@@ -1,0 +1,80 @@
+/* SAJNAARA JEWELLERY: design tokens
+   Change the palette, fonts or spacing here and the whole site follows. */
+
+:root {
+  /* Ivory, champagne and soft gold */
+  --ivory: #FBF7EF;
+  --ivory-deep: #F6EFE0;
+  --champagne: #EFE3C8;
+  --champagne-deep: #E3D1A9;
+  --beige: #D9C8A8;
+  --gold: #C9A66B;
+  --gold-soft: #DCC393;
+  --gold-deep: #7D5F2A;      /* gold dark enough to read as text on ivory */
+
+  /* Warm browns for text and dark sections */
+  --ink: #3A2E24;
+  --ink-deep: #2A2018;
+  --ink-soft: #6A5A4A;
+  --line: #E6D8BA;
+
+  /* Accents, used sparingly */
+  --wine: #7A2E36;
+  --whatsapp: #1A7F45;
+  --whatsapp-deep: #146A39;
+  --success: #3F6B3A;
+  --danger: #A33A3A;
+  --white: #FFFFFF;
+  --field: #FFFDF8;
+
+  /* Fonts (loaded from Google Fonts in each page's <head>) */
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Jost", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Type scale */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-h3: 1.5rem;
+  --fs-h2: clamp(2rem, 3.6vw, 3rem);
+  --fs-h1: clamp(2.5rem, 5.4vw, 4.75rem);
+  --lh-body: 1.65;
+
+  /* Spacing */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+
+  /* Layout */
+  --container: 1240px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --section-y: clamp(3.75rem, 8vw, 6.5rem);
+  --header-h: 150px;          /* used to offset sticky panels below the header */
+
+  /* Shape and depth */
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-lg: 10px;
+  --shadow-pop: 0 14px 34px -14px rgba(60, 40, 15, 0.45);
+  --shadow-drawer: -18px 0 50px -24px rgba(60, 40, 15, 0.5);
+
+  /* Layers */
+  --z-header: 50;
+  --z-overlay: 70;
+  --z-drawer: 80;
+  --z-toast: 90;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t-fast: 0.18s;
+  --t: 0.32s;
+
+  /* Subtle lattice (jali) pattern used as a faint background texture */
+  --pattern-jali: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23B8935A' stroke-width='1'%3E%3Cpath d='M30 4 56 30 30 56 4 30Z'/%3E%3Ccircle cx='30' cy='30' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
