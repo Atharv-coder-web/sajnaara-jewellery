@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contact | SAJNAARA JEWELLERY</title>
+  <meta name="description" content="Contact Sajnaara Jewellery on WhatsApp, phone or email.">
+  <meta name="theme-color" content="#FBF7EF">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="page-contact">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="index.html">Home</a></li>
+            <li aria-current="page">Contact</li>
+          </ol>
+        </nav>
+        <h1>Contact us</h1>
+        <p>Questions about a piece, a size or an order? Message us and we will get back to you.</p>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container contact-grid">
+        <div>
+          <h2>Talk to us</h2>
+          <!-- Contact details come from js/config.js (the "contact" section) -->
+          <div class="contact-list">
+            <div id="whatsapp">
+              <h3>WhatsApp</h3>
+              <p><a href="#" data-wa-link>Chat with us on WhatsApp</a></p>
+            </div>
+            <div>
+              <h3>Phone</h3>
+              <p><a href="#" data-config-tel="contact.phoneDisplay">+91 XXXXX XXXXX</a></p>
+            </div>
+            <div>
+              <h3>Email</h3>
+              <p><a href="#" data-config-mailto="contact.email">hello@yourdomain.com</a></p>
+            </div>
+            <div>
+              <h3>Address</h3>
+              <p data-config-lines="contact.addressLines">Your address</p>
+            </div>
+            <div>
+              <h3>Hours</h3>
+              <p data-config="contact.hours">Monday to Saturday, 10:00 am to 7:00 pm</p>
+            </div>
+          </div>
+        </div>
+
+        <form class="contact-form" data-wa-enquiry novalidate>
+          <h2>Send an enquiry</h2>
+          <p style="margin-top:.5rem;color:var(--ink-soft)">This opens WhatsApp with your message ready to send. We only receive it when you press Send there.</p>
+          <div class="field" style="margin-top:1.25rem">
+            <label for="enqName">Your name</label>
+            <input type="text" id="enqName" name="name" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="enqPhone">Mobile number (optional)</label>
+            <input type="tel" id="enqPhone" name="phone" inputmode="tel" autocomplete="tel">
+          </div>
+          <div class="field">
+            <label for="enqMessage">Your message</label>
+            <textarea id="enqMessage" name="message" rows="5"></textarea>
+          </div>
+          <button class="btn btn-whatsapp btn-block" type="submit"><span data-icon="whatsapp" aria-hidden="true"></span>Send on WhatsApp</button>
+          <div class="notice" data-form-status role="status" hidden style="margin-top:1rem"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script src="js/whatsapp.js" defer></script>
+  <script src="js/components.js" defer></script>
+</body>
+</html>
