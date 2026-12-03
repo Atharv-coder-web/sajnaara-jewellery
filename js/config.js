@@ -49,7 +49,7 @@
        reminder instead of opening a chat.
        --------------------------------------------------------------- */
     whatsapp: {
-      number: "91XXXXXXXXXX",
+      number: "9811130467",
       includeProductLinks: true,
       messages: {
         generalGreeting: "Hello Sajnaara Jewellery, I would like to know more about your jewellery.",
