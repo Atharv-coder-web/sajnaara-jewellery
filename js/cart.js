@@ -228,8 +228,12 @@
     if (e.persisted) { load(); loadWish(); cartChanged(); wishChanged(); }
   });
 
-  load();
-  loadWish();
+  Promise.resolve(S.productsReady).then(function () {
+    load();
+    loadWish();
+    cartChanged();
+    wishChanged();
+  });
 
   S.cart = Object.freeze({
     maxQuantity: MAX_QTY,
