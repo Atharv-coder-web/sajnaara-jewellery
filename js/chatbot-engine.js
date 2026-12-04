@@ -44,7 +44,7 @@
     if(occ)list=list.filter(p=>has(productText(p),K.occasions[occ]));
     if(sty)list=list.filter(p=>has(productText(p),K.styles[sty]));
     if(mode==="sale")list=list.filter(p=>price(p.originalPrice)>price(p.price));
-    if(mode==="best")list=list.filter(p=>/bestseller/i.test(p.badge||"")||p.featured===true);
+    if(mode==="best")list=list.filter(p=>/bestseller/i.test(p.badge||""));
     if(mode==="newest")list=list.slice().sort((a,b)=>String(b.dateAdded||"").localeCompare(String(a.dateAdded||"")));
     else if(mode==="cheap")list=list.slice().sort((a,b)=>price(a.price)-price(b.price));
     else if(mode==="premium")list=list.slice().sort((a,b)=>price(b.price)-price(a.price));
@@ -72,12 +72,27 @@
       if(has(q,K.intents.identity))return Promise.resolve({text:text(lang,"identity"),parts:[],state:prev||{}});
       if(has(q,K.intents.help))return Promise.resolve({text:text(lang,"help"),parts:[],state:prev||{}});
       const policy=topic(q);
+      if(policy==="order")return Promise.resolve({text:S.config.catalogueMode?text(lang,"preview")+"\nPlease use the Contact page or WhatsApp link for questions.":"Please add items to your cart and follow the checkout instructions on the website.",parts:[],state:prev||{}});
+      if(policy==="brand")return Promise.resolve({text:S.config.brand.description,parts:[],state:prev||{}});
       if(policy){
-        const key=policy==="returns"?"returns":policy==="delivery"?"shipping":policy==="payment"?"payment":policy==="care"?"care":policy==="privacy"?"privacy":policy==="contact"?"contact":policy==="order"?"shipping":policy==="brand"?"contact":policy==="claims"?"claims":"";
+        const key=policy==="returns"?"returns":policy==="delivery"?"shipping":policy==="payment"?"payment":policy==="care"?"care":policy==="privacy"?"privacy":policy==="contact"?"contact":policy==="claims"?"claims":"";
         if(key==="claims")return Promise.resolve({text:text(lang,"unconfirmed"),parts:[],state:prev||{}});
         if(key)return Promise.resolve({text:text(lang,"policy",{} )+"\n"+policyAnswer(key,lang),parts:[],state:prev||{}});
       }
       const products=S.products||[];
+      const named=products.find(p=>p&&p.name&&q.includes(norm(p.name)));
+      if(named&&cue(q)){
+        const c=cue(q), value=c==="material"?named.material:c==="colour"?named.colour:c==="size"?named.size:c==="price"?format(named.price):c==="stock"?(S.config.catalogueMode?"Not confirmed while the site is in catalogue-preview mode.":named.inStock?"Listed as in stock":"Listed as sold out"):named.details||named.description;
+        return Promise.resolve({text:value||text(lang,"detailMissing"),parts:[],state:prev||{}});
+      }
+      if(prev&&prev.lastItems&&has(q,K.follow.cheaper.concat(K.follow.costlier))){
+        const old=(prev.lastItems||[]).map(id=>products.find(p=>p.id===id)).filter(Boolean);
+        if(old.length){
+          const boundary=old[old.length-1].price;
+          const cheaper=has(q,K.follow.cheaper), filtered=products.filter(p=>(!prev.category||p.category===prev.category)&&(!prev.budget||(prev.budget.min==null||p.price>=prev.budget.min)&&(prev.budget.max==null||p.price<=prev.budget.max))&&(cheaper?p.price<boundary:p.price>boundary)).sort((a,b)=>cheaper?a.price-b.price:b.price-a.price).slice(0,4);
+          if(filtered.length)return Promise.resolve({text:text(lang,"more"),parts:filtered,state:Object.assign({},prev,{lastItems:filtered.map(p=>p.id),offset:filtered.length})});
+        }
+      }
       const ordinal=(q.match(/\b(first|1st|second|2nd|third|3rd|fourth|4th)\b/)||[])[1];
       const selectedIndex=ordinal?({first:0,"1st":0,second:1,"2nd":1,third:2,"3rd":2,fourth:3,"4th":3}[ordinal]):-1;
       if(prev&&prev.lastItems&&selectedIndex>=0&&prev.lastItems[selectedIndex]){
