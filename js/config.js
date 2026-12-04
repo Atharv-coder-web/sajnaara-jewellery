@@ -114,31 +114,31 @@
         id: "earrings",
         name: "Earrings",
         description: "Jhumkas, studs, chandbalis and statement drops for every occasion.",
-        image: "assets/images/categories/earrings.jpg"
+        image: ""
       },
       {
         id: "bangles",
         name: "Bangles",
         description: "Kadas, slim stacks and festive sets in rich gold tones.",
-        image: "assets/images/categories/bangles.jpg"
+        image: ""
       },
       {
         id: "bracelets",
         name: "Bracelets",
         description: "Delicate chains and cuffs for everyday wear and celebrations.",
-        image: "assets/images/categories/bracelets.jpg"
+        image: ""
       },
       {
         id: "rings",
         name: "Rings",
         description: "Adjustable cocktail rings and fine bands to finish your look.",
-        image: "assets/images/categories/rings.jpg"
+        image: ""
       },
       {
         id: "hair-accessories",
         name: "Hair Accessories",
         description: "Clips, pins and statement pieces for festive hairstyles.",
-        image: "assets/images/categories/hair-accessories.jpg"
+        image: ""
       }
     ],
 
