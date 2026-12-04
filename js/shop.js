@@ -171,6 +171,7 @@
     if (state.saved) { title = "Saved items"; intro = "Pieces you have saved on this device."; }
     else if (category) { title = category.name; intro = category.description || intro; }
     else if (state.q) { title = "Search results"; intro = 'Pieces that match "' + state.q + '".'; }
+    if (config.catalogueMode) { intro = "Sample catalogue preview. These listings are not available to order."; }
     els.title.textContent = title;
     els.intro.textContent = intro;
     els.crumb.textContent = title;
