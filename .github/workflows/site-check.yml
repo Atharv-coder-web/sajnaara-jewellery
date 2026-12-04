@@ -3,8 +3,6 @@ name: Website checks
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main, review/components-js-update]
 
 permissions:
   contents: read
