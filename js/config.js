@@ -25,9 +25,9 @@
       name: "SAJNAARA JEWELLERY",
       shortName: "Sajnaara Jewellery",
       tagline: "Indian artificial jewellery",
-      description: "Artificial jewellery in traditional Indian designs. Choose your pieces and order directly on WhatsApp.",
+      description: "Explore traditional Indian-inspired artificial jewellery from Sajnaara Jewellery.",
       logo: {
-        src: "assets/logo/logo.png",
+        src: "",
         alt: "Sajnaara Jewellery logo",
         placeholderText: "Your logo"
       }
