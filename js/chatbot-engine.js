@@ -14,17 +14,18 @@
   function topic(q){return Object.keys(K.topics).find(id=>has(q,K.topics[id]))||"";}
   function cue(q){return Object.keys(K.detail).find(id=>has(q,K.detail[id]))||"";}
   function priceFilter(raw){
-    const q=norm(raw).replace(/\b(rupees?|rs)\b/g," ");
-    let m=q.match(/(?:between|from)\s*(\d{2,6})\s*(?:and|to|-)\s*(\d{2,6})/);
-    if(!m) m=q.match(/(\d{2,6})\s*(?:-|to)\s*(\d{2,6})/);
+    const q=norm(raw);
+    let m=q.match(/(?:between|from)\\s*(\\d{2,6})\\s*(?:and|to|-)\\s*(\\d{2,6})/);
+    if(!m)m=q.match(/(\\d{2,6})\\s*(?:-|to)\\s*(\\d{2,6})/);
     if(m)return {min:Math.min(+m[1],+m[2]),max:Math.max(+m[1],+m[2])};
-    m=q.match(/(?:under|below|upto|up to|within|less than|max(?:imum)?|ke andar|andar|tak|se kam)\s*(\d{2,6})/);
-    if(!m)m=q.match(/(\d{2,6})\s*(?:ke andar|andar|tak|se kam|or less|and below)/);
+    m=q.match(/(?:under|below|upto|up to|within|less than|max(?:imum)?|ke andar|andar|tak|se kam|के अंदर|अंदर|तक|से कम|के नीचे|नीचे)\\s*(\\d{2,6})/);
+    if(!m)m=q.match(/(\\d{2,6})\\s*(?:ke andar|andar|tak|se kam|or less|and below|के अंदर|अंदर|तक|से कम|के नीचे|नीचे)/);
     if(m)return {max:+m[1]};
-    m=q.match(/(?:above|over|more than|at least|minimum|from|se upar|se zyada)\s*(\d{2,6})/);
-    if(!m)m=q.match(/(\d{2,6})\s*(?:se upar|se zyada|or more)/);
+    m=q.match(/(?:above|over|more than|at least|minimum|from|se upar|se zyada|से ऊपर|से ज्यादा|से अधिक|ऊपर)\\s*(\\d{2,6})/);
+    if(!m)m=q.match(/(\\d{2,6})\\s*(?:se upar|se zyada|or more|से ऊपर|से ज्यादा|से अधिक)/);
     if(m)return {min:+m[1]};
-    m=q.match(/(?:around|about|approx(?:imately)?|lagbhag|karib)\s*(\d{2,6})/);
+    m=q.match(/(?:around|about|approx(?:imately)?|lagbhag|karib|लगभग|करीब|आसपास)\\s*(\\d{2,6})/);
+    if(!m)m=q.match(/(\\d{2,6})\\s*(?:के आसपास|के करीब|लगभग)/);
     if(m)return {min:Math.round(+m[1]*.85),max:Math.round(+m[1]*1.15)};
     return null;
   }
