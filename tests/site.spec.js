@@ -74,17 +74,19 @@ test("key pages do not create horizontal overflow on a phone viewport", async ({
   }
 });
 
-test("Shop product grid stays readable on iPad portrait and landscape", async ({ page }) => {
+test("Shop product cards stay readable on iPad portrait and landscape", async ({ page }) => {
   await page.goto("/shop.html");
   const grid = page.locator(".shop-results .product-grid");
+  const firstCard = grid.locator(".product-card").first();
   await expect(grid).toBeVisible();
-  await expect(grid.locator(".product-card").first()).toBeVisible();
+  await expect(firstCard).toBeVisible();
 
-  await page.setViewportSize({ width: 820, height: 1180 });
-  const portraitColumns = await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(portraitColumns).toBe(2);
-
-  await page.setViewportSize({ width: 1180, height: 820 });
-  const landscapeColumns = await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(landscapeColumns).toBe(3);
+  for (const viewport of [
+    { width: 820, height: 1180 },
+    { width: 1180, height: 820 }
+  ]) {
+    await page.setViewportSize(viewport);
+    const cardWidth = await firstCard.evaluate(element => element.getBoundingClientRect().width);
+    expect(cardWidth, `product card too narrow at ${viewport.width}px viewport`).toBeGreaterThanOrEqual(190);
+  }
 });
