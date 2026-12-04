@@ -25,7 +25,7 @@
     const words = String(config.brand.name).split(" ");
     const first = words.shift();
     return '<a class="brand" href="index.html" aria-label="' + esc(config.brand.name) + ' home">' +
-      '<span class="brand-logo" data-logo-slot><span>' + esc(config.brand.logo.placeholderText) + '</span></span>' +
+      '<span class="brand-logo" data-logo-slot hidden></span>' +
       '<span class="brand-name"><strong>' + esc(first) + '</strong><small>' + esc(words.join(" ")) + '</small></span>' +
     '</a>';
   }
@@ -49,7 +49,11 @@
   function announceHtml() {
     const a = config.announcement;
     if (!a || !a.enabled) { return ""; }
-    return '<div class="announce-bar">' + esc(a.text) + ' <a href="#" data-wa-link>' + esc(a.linkLabel) + '</a></div>';
+    const text = config.catalogueMode
+      ? "Explore our catalogue preview. Ordering will open after launch."
+      : a.text;
+    const label = config.catalogueMode ? "Ask a question" : a.linkLabel;
+    return '<div class="announce-bar">' + esc(text) + ' <a href="#" data-wa-link>' + esc(label) + '</a></div>';
   }
 
   function headerHtml() {
@@ -90,16 +94,35 @@
     return d.length >= 11 ? "tel:+" + d : "";
   }
 
+  function isPlaceholder(value) {
+    const text = String(value === undefined || value === null ? "" : value).trim();
+    return !text || /x{3,}|yourdomain|your street|your city|your address|your email|add your|\[[^\]]+\]|monday to saturday, 10:00 am to 7:00 pm/i.test(text);
+  }
+
+  function realSocialUrl(value) {
+    try {
+      const url = new URL(String(value || ""));
+      return (url.protocol === "https:" || url.protocol === "http:") &&
+        url.hostname.indexOf(".") !== -1 &&
+        url.pathname.replace(/\/+/g, "").length > 0;
+    } catch (e) { return false; }
+  }
+
   function footerHtml() {
-    const c = config.contact;
+    const c = config.contact || {};
     const social = config.social || {};
     const socialLinks = [["Instagram", social.instagram], ["Facebook", social.facebook], ["YouTube", social.youtube]]
-      .filter(function (s) { return !!s[1]; })
+      .filter(function (s) { return realSocialUrl(s[1]); })
       .map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener noreferrer">' + s[0] + '</a>'; }).join("");
     const shopLinks = '<li><a href="shop.html">Shop all</a></li>' + config.categories.map(function (cat) {
       return '<li><a href="' + esc(U.shopUrl({ category: cat.id })) + '">' + esc(cat.name) + '</a></li>';
     }).join("");
     const phone = telHref(c.phoneDisplay);
+    const email = isPlaceholder(c.email) ? "" : String(c.email);
+    const address = Array.isArray(c.addressLines) && c.addressLines.length &&
+      c.addressLines.every(function (line) { return !isPlaceholder(line); })
+      ? '<p>' + c.addressLines.map(esc).join('<br>') + '</p>' : "";
+    const hours = isPlaceholder(c.hours) ? "" : '<p>' + esc(c.hours) + '</p>';
 
     return '<footer class="site-footer">' +
       '<div class="container footer-main">' +
@@ -116,16 +139,14 @@
         '</ul></div>' +
         '<div class="footer-col"><h3>Contact</h3><address>' +
           '<p><a href="#" data-wa-link>Chat on WhatsApp</a></p>' +
-          '<p>' + (phone ? '<a href="' + esc(phone) + '">' + esc(c.phoneDisplay) + '</a>' : esc(c.phoneDisplay)) + '</p>' +
-          '<p><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></p>' +
-          '<p>' + c.addressLines.map(esc).join('<br>') + '</p>' +
-          '<p>' + esc(c.hours) + '</p>' +
+          (phone ? '<p><a href="' + esc(phone) + '">' + esc(c.phoneDisplay) + '</a></p>' : '') +
+          (email ? '<p><a href="mailto:' + esc(email) + '">' + esc(email) + '</a></p>' : '') +
+          address + hours +
         '</address></div>' +
       '</div>' +
-      '<div class="container footer-bottom"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(config.brand.name) + '. All rights reserved.</p><p>Orders are confirmed on WhatsApp.</p></div>' +
+      '<div class="container footer-bottom"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(config.brand.name) + '. All rights reserved.</p><p>' + (config.catalogueMode ? 'Catalogue preview. Ordering is not enabled yet.' : 'Orders are confirmed on WhatsApp.') + '</p></div>' +
     '</footer>';
   }
-
   function drawerHtml() {
     return '<div class="drawer-overlay" data-drawer-overlay></div>' +
       '<aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">' +
@@ -162,6 +183,7 @@
         img.alt = logo.alt || "";
         slot.textContent = "";
         slot.appendChild(img);
+        slot.hidden = false;
         slot.classList.add("has-logo");
       });
     };
@@ -176,19 +198,33 @@
   function bindConfig() {
     Array.prototype.forEach.call(doc.querySelectorAll("[data-config]"), function (el) {
       const v = valueAt(el.getAttribute("data-config"));
-      if (typeof v === "string" || typeof v === "number") { el.textContent = v; }
+      if (typeof v === "string" || typeof v === "number") {
+        if (isPlaceholder(v)) {
+          const group = el.closest(".contact-list > div");
+          if (group) { group.hidden = true; }
+          else { el.hidden = true; }
+        } else { el.textContent = v; }
+      }
     });
     Array.prototype.forEach.call(doc.querySelectorAll("[data-config-lines]"), function (el) {
       const v = valueAt(el.getAttribute("data-config-lines"));
-      if (Array.isArray(v)) { el.innerHTML = v.map(esc).join("<br>"); }
+      if (Array.isArray(v) && v.length && v.every(function (line) { return !isPlaceholder(line); })) {
+        el.innerHTML = v.map(esc).join("<br>");
+      } else {
+        const group = el.closest(".contact-list > div");
+        if (group) { group.hidden = true; } else { el.hidden = true; }
+      }
     });
     Array.prototype.forEach.call(doc.querySelectorAll("[data-config-mailto]"), function (a) {
       const v = valueAt(a.getAttribute("data-config-mailto"));
-      if (v) { a.href = "mailto:" + v; a.textContent = v; }
+      if (!isPlaceholder(v)) { a.href = "mailto:" + v; a.textContent = v; }
+      else { const group = a.closest(".contact-list > div"); if (group) { group.hidden = true; } else { a.hidden = true; } }
     });
     Array.prototype.forEach.call(doc.querySelectorAll("[data-config-tel]"), function (a) {
       const v = valueAt(a.getAttribute("data-config-tel"));
-      if (v) { a.textContent = v; const href = telHref(v); if (href) { a.href = href; } else { a.removeAttribute("href"); } }
+      const href = telHref(v);
+      if (href) { a.textContent = v; a.href = href; }
+      else { const group = a.closest(".contact-list > div"); if (group) { group.hidden = true; } else { a.hidden = true; } }
     });
     Array.prototype.forEach.call(doc.querySelectorAll("[data-icon]"), function (el) {
       const markup = icons[el.getAttribute("data-icon")];
@@ -319,13 +355,18 @@
   function trapFocus(container, e) {
     const focusable = Array.prototype.filter.call(
       container.querySelectorAll("a[href], button, input, select, textarea, [tabindex]"),
-      function (el) { return el.tabIndex >= 0 && !el.disabled && !el.hidden; }
+      function (el) {
+        return el.tabIndex >= 0 && !el.disabled && !el.hidden &&
+          !el.closest("[hidden], [aria-hidden='true']") && el.getClientRects().length > 0;
+      }
     );
     if (!focusable.length) { return; }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+    const active = doc.activeElement;
+    const focusIsOutside = !container.contains(active);
+    if (e.shiftKey && (active === first || focusIsOutside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (active === last || focusIsOutside)) { e.preventDefault(); first.focus(); }
   }
 
   /* ---------- Events ---------- */
@@ -393,7 +434,25 @@
 
   /* ---------- Start ---------- */
 
+  function applyCatalogueRobots() {
+    if (!config.catalogueMode) { return; }
+    // Only pages that expose sample catalogue content should be excluded.
+    // Keep About, Contact and Policies eligible for search indexing.
+    const pageHasSampleListings = doc.body.classList.contains("page-home") ||
+      doc.body.classList.contains("page-shop") ||
+      doc.body.classList.contains("page-product");
+    if (!pageHasSampleListings) { return; }
+    let meta = doc.querySelector('meta[name="robots"]');
+    if (!meta) {
+      meta = doc.createElement("meta");
+      meta.name = "robots";
+      doc.head.appendChild(meta);
+    }
+    meta.content = "noindex, nofollow";
+  }
+
   function init() {
+    applyCatalogueRobots();
     mount();
     loadLogo();
     bindConfig();

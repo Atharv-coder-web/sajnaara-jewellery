@@ -93,6 +93,7 @@
     if (qty < 1) { qty = 1; }
     const product = U.getProduct(id);
     if (!product) { return fail("Sorry, that piece could not be found."); }
+    if (config.catalogueMode) { return fail("This is a sample catalogue. Orders are not enabled yet."); }
     if (!product.inStock) { return fail(product.name + " is sold out right now."); }
     const current = qtyOf(id);
     if (current >= MAX_QTY) { return fail("You already have the maximum of " + MAX_QTY + " of " + product.name + " in your cart."); }

@@ -7,13 +7,16 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#FBF7EF">
 
-  <!-- AFTER you publish on GitHub Pages as a project site
-       (https://USERNAME.github.io/REPOSITORY/), remove the comment marks
-       around the next line and put your repository name in it. This makes
-       this page look right even for missing addresses with several folders.
-       If you use a custom domain or a USERNAME.github.io repository, leave it commented out.
-  <base href="/sajnaara-jewellery/">
-  -->
+  <script>
+    (function () {
+      var projectPath = "/sajnaara-jewellery/";
+      var basePath = location.pathname.indexOf(projectPath) === 0 ? projectPath : "/";
+      var base = document.createElement("base");
+      base.href = basePath;
+      document.head.appendChild(base);
+    })();
+  </script>
+
 
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +31,9 @@
 </head>
 <body class="page-404">
   <a class="skip-link" href="#main">Skip to main content</a>
+  <script>
+    document.querySelector(".skip-link").setAttribute("href", location.pathname + location.search + "#main");
+  </script>
   <div id="site-header"></div>
 
   <main id="main">

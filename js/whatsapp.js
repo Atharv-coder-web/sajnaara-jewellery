@@ -24,8 +24,15 @@
     return d.length >= 10 && d.length <= 15;
   }
 
+  function normalisedNumber() {
+    const number = digits(wa.number);
+    // This shop uses Indian rupees and Indian contact settings. Add +91
+    // when the owner enters a standard 10-digit Indian mobile number.
+    return number.length === 10 ? "91" + number : number;
+  }
+
   function chatUrl(message) {
-    const base = "https://wa.me/" + digits(wa.number);
+    const base = "https://wa.me/" + normalisedNumber();
     return message ? base + "?text=" + encodeURIComponent(message) : base;
   }
 

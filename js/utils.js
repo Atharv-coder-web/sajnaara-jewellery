@@ -297,11 +297,14 @@
     const url = productUrl(p.id);
     const fallback = placeholderImage(p.category, p.tone);
     const src = p.images.length ? p.images[0] : fallback;
-    const badge = badgeFor(p);
-    const addButton = p.inStock
-      ? '<button class="btn btn-primary btn-small" type="button" data-add-to-cart="' + esc(p.id) + '">Add to cart</button>'
-      : '<button class="btn btn-outline btn-small" type="button" disabled>Sold out</button>';
-    return '<article class="product-card' + (p.inStock ? '' : ' is-soldout') + '" data-product-id="' + esc(p.id) + '">' +
+    const demo = !!config.catalogueMode;
+    const badge = demo ? { label: "Sample", cls: "badge--sample" } : badgeFor(p);
+    const addButton = demo
+      ? '<span class="sample-status">Preview only</span>'
+      : (p.inStock
+        ? '<button class="btn btn-primary btn-small" type="button" data-add-to-cart="' + esc(p.id) + '">Add to cart</button>'
+        : '<button class="btn btn-outline btn-small" type="button" disabled>Sold out</button>');
+    return '<article class="product-card' + (!demo && !p.inStock ? ' is-soldout' : '') + '" data-product-id="' + esc(p.id) + '">' +
       '<a class="product-card-media" href="' + esc(url) + '" tabindex="-1" aria-hidden="true">' +
         imgHtml(src, "", fallback, { lazy: true }) +
         (badge ? '<span class="badge' + (badge.cls ? ' ' + badge.cls : '') + '">' + esc(badge.label) + '</span>' : '') +
@@ -311,7 +314,7 @@
         '<p class="product-card-cat">' + esc(categoryName(p.category) || p.category) + '</p>' +
         '<h3 class="product-card-title"><a href="' + esc(url) + '">' + esc(p.name) + '</a></h3>' +
         (p.description ? '<p class="product-card-desc">' + esc(p.description) + '</p>' : '') +
-        '<div class="product-card-foot">' + priceHtml(p) + addButton + '</div>' +
+        '<div class="product-card-foot">' + (demo ? '<p class="price"><span class="price-now">Preview only</span></p>' : priceHtml(p)) + addButton + '</div>' +
       '</div>' +
     '</article>';
   }

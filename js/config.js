@@ -11,6 +11,10 @@
 
   const config = {
 
+    /* Set true while the catalogue still contains demo products.
+       Switch to false only after replacing every sample listing with real stock. */
+    catalogueMode: true,
+
     /* ---------------------------------------------------------------
        1. BRAND
        Logo: save your peacock logo as assets/logo/logo.png (or change
@@ -21,9 +25,9 @@
       name: "SAJNAARA JEWELLERY",
       shortName: "Sajnaara Jewellery",
       tagline: "Indian artificial jewellery",
-      description: "Artificial jewellery in traditional Indian designs. Choose your pieces and order directly on WhatsApp.",
+      description: "Explore traditional Indian-inspired artificial jewellery from Sajnaara Jewellery.",
       logo: {
-        src: "assets/logo/logo.png",
+        src: "",
         alt: "Sajnaara Jewellery logo",
         placeholderText: "Your logo"
       }
@@ -42,11 +46,11 @@
 
     /* ---------------------------------------------------------------
        3. WHATSAPP ORDERING
-       number: country code followed by the number, digits only.
-         No +, spaces or dashes. For an Indian mobile number that is
-         91 followed by the 10 digits, for example 919876543210.
-       Until you replace the placeholder below, WhatsApp buttons show a
-       reminder instead of opening a chat.
+       number: enter a 10-digit Indian mobile number or a full international
+         number, digits only. A 10-digit number is automatically prefixed
+         with India's country code (91).
+       If the number is missing or invalid, WhatsApp buttons show a reminder
+       instead of opening a chat.
        --------------------------------------------------------------- */
     whatsapp: {
       number: "9811130467",
@@ -110,31 +114,31 @@
         id: "earrings",
         name: "Earrings",
         description: "Jhumkas, studs, chandbalis and statement drops for every occasion.",
-        image: "assets/images/categories/earrings.jpg"
+        image: ""
       },
       {
         id: "bangles",
         name: "Bangles",
         description: "Kadas, slim stacks and festive sets in rich gold tones.",
-        image: "assets/images/categories/bangles.jpg"
+        image: ""
       },
       {
         id: "bracelets",
         name: "Bracelets",
         description: "Delicate chains and cuffs for everyday wear and celebrations.",
-        image: "assets/images/categories/bracelets.jpg"
+        image: ""
       },
       {
         id: "rings",
         name: "Rings",
         description: "Adjustable cocktail rings and fine bands to finish your look.",
-        image: "assets/images/categories/rings.jpg"
+        image: ""
       },
       {
         id: "hair-accessories",
         name: "Hair Accessories",
         description: "Clips, pins and statement pieces for festive hairstyles.",
-        image: "assets/images/categories/hair-accessories.jpg"
+        image: ""
       }
     ],
 
