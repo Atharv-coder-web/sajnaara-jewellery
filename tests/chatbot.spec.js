@@ -43,7 +43,7 @@ test("assistant understands Hindi-script category and budget queries", async ({ 
   await page.locator("#sj-chat-input").fill("700 रुपये के अंदर झुमके दिखाओ");
   await page.locator("#sj-chat-form button[type=submit]").click();
   await expect(page.locator("#sj-chat-messages")).toContainText(/matching|couldn't find|taking longer|नहीं मिले/i);
-  const actual = await page.evaluate(() => (window.Sajnaara.products || []).map(p => p.name));
+  const expected = await page.evaluate(() => (window.Sajnaara.products || []).filter(p => p.category === "earrings" && Number(p.price) <= 700).sort((a,b) => Number(a.price)-Number(b.price)).slice(0,4).map(p => p.name));
   const shown = await page.locator(".sj-chat-product-name").allTextContents();
-  for (const name of shown) expect(actual).toContain(name);
+  expect(shown).toEqual(expected);
 });
