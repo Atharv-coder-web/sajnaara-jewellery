@@ -6,6 +6,7 @@
   "use strict";
 
   const S = global.Sajnaara || {};
+  function init() {
   const U = S.utils;
   const config = S.config;
   const doc = global.document;
@@ -154,5 +155,9 @@
 
   doc.addEventListener("sajnaara:cart-changed", render);
   render();
+
+  }
+
+  Promise.resolve(S.productsReady).then(init);
 
 })(window);

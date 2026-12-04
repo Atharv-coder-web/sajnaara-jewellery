@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FBF7EF">
+  <title>Product Admin | SAJNAARA JEWELLERY</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="admin-brand" href="index.html">SAJNAARA <span>JEWELLERY</span></a>
+      <div><span class="admin-kicker">STORE MANAGEMENT</span><button id="signOutBtn" class="button button-quiet" hidden>Sign out</button></div>
+    </header>
+
+    <section id="setupNotice" class="admin-notice" hidden>
+      <h1>One-time setup required</h1>
+      <p>Connect your Supabase project and run the database setup SQL before using the product manager. Follow <a href="docs/product-admin-setup.md">the setup guide</a>.</p>
+    </section>
+
+    <section id="loginPanel" class="admin-panel admin-login">
+      <p class="admin-kicker">PRIVATE ACCESS</p>
+      <h1>Welcome back</h1>
+      <p class="admin-muted">Sign in to manage the Sajnaara product catalogue.</p>
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary" type="submit">Sign in</button>
+        <p id="loginMessage" class="admin-message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="dashboard-heading">
+        <div><p class="admin-kicker">YOUR CATALOGUE</p><h1>Products</h1><p class="admin-muted">Add and update products without editing website code.</p></div>
+        <button id="newProductBtn" class="button button-primary">＋ Add product</button>
+      </div>
+      <div class="admin-stats"><strong id="productCount">0</strong><span>products in your catalogue</span></div>
+      <div id="dashboardMessage" class="admin-message" role="status"></div>
+      <div id="productList" class="admin-product-list"></div>
+    </section>
+
+    <dialog id="productDialog" class="product-dialog">
+      <form id="productForm" method="dialog">
+        <div class="dialog-heading"><div><p class="admin-kicker">PRODUCT DETAILS</p><h2 id="formHeading">Add product</h2></div><button type="button" id="closeDialogBtn" class="close-button" aria-label="Close">×</button></div>
+        <input type="hidden" id="productId">
+        <div class="form-grid">
+          <div class="form-field full"><label for="productName">Product name *</label><input id="productName" maxlength="120" required></div>
+          <div class="form-field"><label for="productSku">SKU / product code *</label><input id="productSku" maxlength="60" required></div>
+          <div class="form-field"><label for="productCategory">Category *</label><select id="productCategory" required><option value="">Choose category</option><option value="earrings">Earrings</option><option value="bangles">Bangles</option><option value="bracelets">Bracelets</option><option value="rings">Rings</option><option value="hair-accessories">Hair accessories</option></select></div>
+          <div class="form-field"><label for="productPrice">Selling price (₹) *</label><input id="productPrice" type="number" min="1" step="1" required></div>
+          <div class="form-field"><label for="productMrp">MRP (₹)</label><input id="productMrp" type="number" min="0" step="1"></div>
+          <div class="form-field full"><label for="productDescription">Short description *</label><textarea id="productDescription" rows="3" maxlength="500" required></textarea></div>
+          <div class="form-field full"><label for="productDetails">Full details</label><textarea id="productDetails" rows="4" maxlength="2000"></textarea></div>
+          <div class="form-field"><label for="productMaterial">Material</label><input id="productMaterial" maxlength="120"></div>
+          <div class="form-field"><label for="productColour">Colour</label><input id="productColour" maxlength="80"></div>
+          <div class="form-field"><label for="productSize">Size / dimensions</label><input id="productSize" maxlength="100"></div>
+          <div class="form-field"><label for="productTags">Search tags (comma separated)</label><input id="productTags" placeholder="jhumka, festive, pearl"></div>
+          <div class="form-field full"><label for="productImages">Product photos</label><input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Upload JPG, PNG or WebP. Select several photos at once.</small><div id="imagePreview" class="image-preview"></div></div>
+          <div class="form-field"><label class="check-label"><input id="productStock" type="checkbox" checked> In stock</label></div>
+          <div class="form-field"><label class="check-label"><input id="productFeatured" type="checkbox"> Feature on homepage</label></div>
+        </div>
+        <div class="dialog-actions"><button type="button" id="cancelDialogBtn" class="button button-quiet">Cancel</button><button id="saveProductBtn" class="button button-primary" type="submit">Save product</button></div>
+        <p id="formMessage" class="admin-message" role="status"></p>
+      </form>
+    </dialog>
+    <footer class="admin-footer">SAJNAARA JEWELLERY · Private product management</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/backend-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

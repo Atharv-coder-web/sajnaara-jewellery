@@ -7,6 +7,7 @@
   "use strict";
 
   const S = global.Sajnaara || {};
+  function init() {
   const U = S.utils;
   const config = S.config;
   const doc = global.document;
@@ -257,5 +258,9 @@
   render();
 
   if (U.getParam("focus") === "search") { els.search.focus(); }
+
+  }
+
+  Promise.resolve(S.productsReady).then(init);
 
 })(window);

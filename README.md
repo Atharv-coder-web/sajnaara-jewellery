@@ -66,7 +66,9 @@ illustration instead.
 
 ## 6. Add and edit products
 
-Everything lives in `js/products.js`. The top of that file explains every
+Use the private product dashboard at `admin.html` after completing the one-time Supabase setup in `docs/product-admin-setup.md`. Add names, prices, descriptions, SKUs and multiple photos in the form; products are stored in the database and loaded by the public catalogue. You no longer need to edit JavaScript for routine product updates.
+
+The old `js/products.js` catalogue remains as a local preview fallback when the backend is not configured. The top of that file explains every
 field. In short:
 
 1. Copy one product block, paste it below another, and change the details.

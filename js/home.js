@@ -5,6 +5,7 @@
   "use strict";
 
   const S = global.Sajnaara || {};
+  function init() {
   const U = S.utils;
   const config = S.config;
   if (!U || !config || !S.cart) { return; }
@@ -52,5 +53,9 @@
 
   renderCategories();
   renderFeatured();
+
+  }
+
+  Promise.resolve(S.productsReady).then(init);
 
 })(window);
