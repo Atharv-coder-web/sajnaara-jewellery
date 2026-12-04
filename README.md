@@ -38,8 +38,9 @@ Open `js/config.js`, find `whatsapp`, and replace the placeholder number:
 number: "919876543210",
 ```
 
-Country code followed by the number, digits only. No +, spaces or dashes.
-For an Indian mobile that is `91` and the 10 digits. Until you do this,
+Enter the 10-digit Indian mobile number, digits only. The site adds India's
+`91` country code automatically. Full international numbers can include the
+country code. Until you do this,
 the WhatsApp buttons show a reminder instead of opening a chat.
 
 While you are in `config.js`, also update `contact`, `social`,
