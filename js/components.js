@@ -432,6 +432,12 @@
 
   function applyCatalogueRobots() {
     if (!config.catalogueMode) { return; }
+    // Only pages that expose sample catalogue content should be excluded.
+    // Keep About, Contact and Policies eligible for search indexing.
+    const pageHasSampleListings = doc.body.classList.contains("page-home") ||
+      doc.body.classList.contains("page-shop") ||
+      doc.body.classList.contains("page-product");
+    if (!pageHasSampleListings) { return; }
     let meta = doc.querySelector('meta[name="robots"]');
     if (!meta) {
       meta = doc.createElement("meta");
