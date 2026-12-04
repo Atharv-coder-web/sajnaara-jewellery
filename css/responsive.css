@@ -54,9 +54,9 @@
   .category-tile-name { font-size: 1.3rem; }
   .trust-item { flex-direction: column; gap: 0.75rem; }
 
-  /* Product grids: 3 columns, and the homepage shows 6 featured pieces */
-  .product-grid,
-  .shop-results .product-grid { grid-template-columns: repeat(3, 1fr); }
+  /* Homepage grids use 3 columns; Shop uses 2 readable columns on iPad portrait. */
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shop-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-grid--featured .product-card:nth-child(n+7) { display: none; }
 
   /* Shop: filters collapse behind a button */
