@@ -68,6 +68,9 @@
   }
 
   function buyHtml() {
+    if (config.catalogueMode) {
+      return '<div class="notice notice--warn" style="margin-top:1.25rem">This is a sample listing and is not available to order.</div>';
+    }
     if (!product.inStock) {
       return '<div class="notice" style="margin-top:1.25rem">This piece is sold out right now. Message us to ask when it will be back.</div>' +
         '<button class="btn btn-whatsapp btn-block" type="button" id="askBtn" style="margin-top:.85rem">' + U.icons.whatsapp + 'Ask about this piece</button>';
@@ -91,7 +94,7 @@
     '<div class="product-info">' +
       '<p class="product-cat">' + (category ? '<a href="' + esc(U.shopUrl({ category: category.id })) + '">' + esc(category.name) + '</a>' : esc(categoryLabel)) + '</p>' +
       '<h1 class="product-title">' + esc(product.name) + '</h1>' +
-      U.priceHtml(product, true) +
+      (config.catalogueMode ? '<p class="notice notice--warn">Sample listing. Price and availability are not final.</p>' : U.priceHtml(product, true)) +
       '<p class="stock ' + (product.inStock ? 'stock--in">In stock' : 'stock--out">Sold out') + '</p>' +
       (product.description ? '<p class="product-lead">' + esc(product.description) + '</p>' : '') +
       specsHtml() +
