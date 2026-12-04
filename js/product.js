@@ -5,6 +5,7 @@
   "use strict";
 
   const S = global.Sajnaara || {};
+  function init() {
   const U = S.utils;
   const config = S.config;
   const doc = global.document;
@@ -175,5 +176,9 @@
       relatedSection.hidden = false;
     }
   }
+
+  }
+
+  Promise.resolve(S.productsReady).then(init);
 
 })(window);
