@@ -64,8 +64,12 @@
     return p[id]||"";
   }
   function createEngine(){
-    function respond(raw,prev){
+    async function respond(raw,prev){
       const original=String(raw||"").trim(), q=norm(original), lang=language(original);
+      if(S.productsReady){
+        const loaded=await Promise.race([S.productsReady.then(()=>true),new Promise(resolve=>global.setTimeout(()=>resolve(false),8000))]);
+        if(!loaded)return {text:"The catalogue is taking longer than expected to load. Please try your search again shortly.",parts:[],state:prev||{}};
+      }
       if(!original)return Promise.resolve({text:text(lang,"empty"),parts:[],state:prev||{}});
       if(has(q,K.intents.greet))return Promise.resolve({text:text(lang,"greet"),parts:[],state:{}});
       if(has(q,K.intents.thanks))return Promise.resolve({text:text(lang,"thanks"),parts:[],state:prev||{}});
