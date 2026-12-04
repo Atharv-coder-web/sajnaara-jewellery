@@ -43,7 +43,7 @@
     if(cat)list=list.filter(p=>p.category===cat);
     if(budget)list=list.filter(p=>(budget.min==null||price(p.price)>=budget.min)&&(budget.max==null||price(p.price)<=budget.max));
     if(occ)list=list.filter(p=>has(productText(p),K.occasions[occ]));
-    if(sty)list=list.filter(p=>has(productText(p),K.styles[sty]));
+    if(sty){const expand={traditional:["temple","kundan","antique","jhumka","chandbali","polki"],modern:["minimal","dainty","delicate","slim","stackable","contemporary","rose gold"],statement:["bold","cocktail","cuff","kada","large"]};list=list.filter(p=>has(productText(p),K.styles[sty].concat(expand[sty]||[])));}
     if(mode==="sale")list=list.filter(p=>price(p.originalPrice)>price(p.price));
     if(mode==="best")list=list.filter(p=>/bestseller/i.test(p.badge||""));
     if(mode==="newest")list=list.slice().sort((a,b)=>String(b.dateAdded||"").localeCompare(String(a.dateAdded||"")));
