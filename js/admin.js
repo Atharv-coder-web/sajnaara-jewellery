@@ -3,7 +3,9 @@
   const cfg = window.SAJNAARA_BACKEND || {};
   const $ = id => document.getElementById(id);
   const setupNotice = $("setupNotice"), loginPanel = $("loginPanel"), dashboard = $("dashboard");
+  const recoveryPanel = $("recoveryPanel");
   const dialog = $("productDialog"), form = $("productForm");
+  let recoveryMode = window.location.hash.includes("type=recovery");
   const message = (id, text, error) => { const el=$(id); el.textContent=text||""; el.classList.toggle("is-error",!!error); };
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
     setupNotice.hidden=false; loginPanel.hidden=true; return;
@@ -13,9 +15,13 @@
   const fields={id:"productId",sku:"productSku",name:"productName",category:"productCategory",price:"productPrice",original_price:"productMrp",description:"productDescription",details:"productDetails",material:"productMaterial",colour:"productColour",size:"productSize",tags:"productTags",in_stock:"productStock",featured:"productFeatured"};
   const value=id=>$(id).value.trim();
   function setSignedIn(user){
-    loginPanel.hidden=!!user; dashboard.hidden=!user; $("signOutBtn").hidden=!user;
+    loginPanel.hidden=!!user||recoveryMode;
+    dashboard.hidden=!user||recoveryMode;
+    recoveryPanel.hidden=!recoveryMode;
+    $("signOutBtn").hidden=!user||recoveryMode;
   }
   async function checkAdmin(){
+    if(recoveryMode){setSignedIn(null);return;}
     const {data:{session}}=await client.auth.getSession();
     if(!session){setSignedIn(null);return;}
     const {data,error}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
@@ -86,6 +92,35 @@
     }catch(err){message("formMessage",err.message||"Could not save this product.",true);}
     finally{btn.disabled=false;}
   }
+  $("forgotPasswordBtn").addEventListener("click",async()=>{
+    const email=value("email");
+    if(!email){message("loginMessage","Enter your email address first.",true);$("email").focus();return;}
+    message("loginMessage","Sending password reset email…");
+    const redirectTo=window.location.origin+window.location.pathname;
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
+    message("loginMessage",error?error.message:"Password reset email sent. Open the newest email and follow its link.");
+  });
+  $("recoveryForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const password=$("newPassword").value;
+    if(password!==$("confirmPassword").value){message("recoveryMessage","The passwords do not match.",true);return;}
+    message("recoveryMessage","Updating password…");
+    const {error}=await client.auth.updateUser({password});
+    if(error){message("recoveryMessage",error.message,true);return;}
+    recoveryMode=false;
+    await client.auth.signOut();
+    setSignedIn(null);
+    $("recoveryForm").reset();
+    message("loginMessage","Password updated. Sign in with your new password.");
+  });
+  client.auth.onAuthStateChange((event)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      recoveryMode=true;
+      setSignedIn(null);
+    }else if(!recoveryMode){
+      checkAdmin();
+    }
+  });
   $("loginForm").addEventListener("submit",async e=>{
     e.preventDefault(); message("loginMessage","Signing in…");
     const {error}=await client.auth.signInWithPassword({email:value("email"),password:$("password").value});
@@ -111,6 +146,6 @@
       if(error)message("dashboardMessage",error.message,true);else await loadProducts();
     }
   });
-  client.auth.onAuthStateChange(()=>{checkAdmin();});
+  setSignedIn(null);
   checkAdmin();
 })();
