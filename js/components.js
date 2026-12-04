@@ -49,7 +49,11 @@
   function announceHtml() {
     const a = config.announcement;
     if (!a || !a.enabled) { return ""; }
-    return '<div class="announce-bar">' + esc(a.text) + ' <a href="#" data-wa-link>' + esc(a.linkLabel) + '</a></div>';
+    const text = config.catalogueMode
+      ? "Explore our catalogue preview. Ordering will open after launch."
+      : a.text;
+    const label = config.catalogueMode ? "Ask a question" : a.linkLabel;
+    return '<div class="announce-bar">' + esc(text) + ' <a href="#" data-wa-link>' + esc(label) + '</a></div>';
   }
 
   function headerHtml() {
