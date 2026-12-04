@@ -189,7 +189,7 @@
   z-index: var(--z-drawer);
   display: flex;
   flex-direction: column;
-  width: min( min(94vw, 480px), 100%);
+  width: min(94vw, 480px);
   height: 100vh;
   height: 100dvh;
   padding: 0;
@@ -226,7 +226,7 @@
   z-index: var(--z-toast);
   display: grid;
   gap: .65rem;
-  width: min( min(92vw, 380px), 100%);
+  width: min(92vw, 380px);
   pointer-events: none;
 }
 .toast {
