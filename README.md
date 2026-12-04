@@ -24,7 +24,13 @@ works that way, except that the address-bar filters on the shop page may
 not update. For a closer match to the live site, run
 `python3 -m http.server` in this folder and open http://localhost:8000.
 
-## 2. Switch on WhatsApp ordering (do this first)
+## 2. Catalogue launch switch
+
+The site currently runs with `catalogueMode: true` in `js/config.js`. This labels listings as samples and disables adding products to the cart or placing orders. It also asks search engines not to index the demo pages.
+
+Keep this on until every sample entry in `js/products.js` has been replaced with your real product names, descriptions, prices, stock status and photo paths. Then set `catalogueMode: false` in `js/config.js`.
+
+## 3. Switch on WhatsApp ordering (do this first)
 
 Open `js/config.js`, find `whatsapp`, and replace the placeholder number:
 
@@ -39,14 +45,14 @@ the WhatsApp buttons show a reminder instead of opening a chat.
 While you are in `config.js`, also update `contact`, `social`,
 `announcement` and, if you use a custom domain, `site.url`.
 
-## 3. Add your logo
+## 4. Add your logo
 
 Save your peacock logo as `assets/logo/logo.png` (or change the path in
 `config.js` under `brand.logo.src`). It replaces the dashed "Your logo"
 slot in the header and footer automatically. A transparent PNG or an SVG,
 at least 300 px tall, works best.
 
-## 4. Replace the hero photo
+## 5. Replace the hero photo
 
 Save a portrait photo (about 900 x 1200 px) as
 `assets/images/hero/hero.jpg`. It appears inside the arch on the homepage.
@@ -57,7 +63,7 @@ Optional category photos: `assets/images/categories/earrings.jpg`,
 (Portrait, 3:4.) Until they exist, the site draws a neutral sample
 illustration instead.
 
-## 5. Add and edit products
+## 6. Add and edit products
 
 Everything lives in `js/products.js`. The top of that file explains every
 field. In short:
@@ -77,19 +83,19 @@ photos appear in the product gallery.
 To hide a product temporarily, set `inStock: false` (it shows "Sold out").
 To remove one, delete its block.
 
-## 6. Categories
+## 7. Categories
 
 Edit `categories` in `js/config.js`. Each `id` must match the `category`
 used in `products.js`. Adding a category there adds it to the homepage,
 the shop filters, the menu and the footer.
 
-## 7. Saved items (wishlist)
+## 8. Saved items (wishlist)
 
 Customers tap the heart on a piece to save it, then open **Saved items**
 (heart icon in the header) to see them. It is stored in their own browser.
 Set `wishlist.enabled` to `false` in `config.js` to remove it.
 
-## 8. Review the wording before launch
+## 9. Review the wording before launch
 
 - **policies.html**: sample text with [bracketed] details to fill in.
   Delete the yellow draft notice when you are done.
@@ -97,11 +103,11 @@ Set `wishlist.enabled` to `false` in `config.js` to remove it.
   own story.
 - Sample product details, materials and prices in `products.js`.
 
-## 9. Change colours and fonts
+## 10. Change colours and fonts
 
 All colours, fonts and spacing are at the top of `css/variables.css`.
 
-## 10. After you publish: the 404 page
+## 11. After you publish: the 404 page
 
 If your site is at `https://USERNAME.github.io/REPOSITORY/`, open
 `404.html` and follow the comment near the top to enable the `<base>` line.
