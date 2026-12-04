@@ -32,7 +32,7 @@ Keep this on until every sample entry in `js/products.js` has been replaced with
 
 ## 3. Switch on WhatsApp ordering (do this first)
 
-Open `js/config.js`, find `whatsapp`, and replace the placeholder number:
+Open `js/config.js`, find `whatsapp`, and confirm that `number` is your current business mobile number:
 
 ```js
 number: "9876543210",
