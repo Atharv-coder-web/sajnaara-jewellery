@@ -10,9 +10,9 @@ test("shopping assistant opens and never invents catalogue products", async ({ p
   await page.locator("#sj-chat-input").fill("show earrings under 700");
   await page.locator("#sj-chat-form button[type=submit]").click();
   await expect(page.locator("#sj-chat-messages")).toContainText(/matching|couldn't find|taking longer/i);
-  const actual = await page.evaluate(() => (window.Sajnaara.products || []).map(p => p.name));
+  const expected = await page.evaluate(() => (window.Sajnaara.products || []).filter(p => p.category === "earrings" && Number(p.price) <= 700).sort((a,b) => Number(a.price)-Number(b.price)).slice(0,4).map(p => p.name));
   const shown = await page.locator(".sj-chat-product-name").allTextContents();
-  for (const name of shown) expect(actual).toContain(name);
+  expect(shown).toEqual(expected);
 });
 
 test("assistant explains preview mode and does not claim confirmed stock", async ({ page }) => {
