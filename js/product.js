@@ -95,7 +95,7 @@
       '<p class="product-cat">' + (category ? '<a href="' + esc(U.shopUrl({ category: category.id })) + '">' + esc(category.name) + '</a>' : esc(categoryLabel)) + '</p>' +
       '<h1 class="product-title">' + esc(product.name) + '</h1>' +
       (config.catalogueMode ? '<p class="notice notice--warn">Sample listing. Price and availability are not final.</p>' : U.priceHtml(product, true)) +
-      '<p class="stock ' + (product.inStock ? 'stock--in">In stock' : 'stock--out">Sold out') + '</p>' +
+      (config.catalogueMode ? '' : '<p class="stock ' + (product.inStock ? 'stock--in">In stock' : 'stock--out">Sold out') + '</p>') +
       (product.description ? '<p class="product-lead">' + esc(product.description) + '</p>' : '') +
       specsHtml() +
       buyHtml() +
@@ -165,7 +165,7 @@
   const relatedSection = doc.getElementById("relatedSection");
   const relatedGrid = doc.getElementById("relatedGrid");
   if (relatedSection && relatedGrid) {
-    const related = S.products.filter(function (p) { return p.id !== product.id && p.inStock; }).sort(function (a, b) {
+    const related = S.products.filter(function (p) { return p.id !== product.id && (config.catalogueMode || p.inStock); }).sort(function (a, b) {
       const sameA = a.category === product.category ? 0 : 1;
       const sameB = b.category === product.category ? 0 : 1;
       return sameA - sameB || (b.dateAdded || "").localeCompare(a.dateAdded || "") || a.order - b.order;
