@@ -4,7 +4,7 @@
   const S=global.Sajnaara=global.Sajnaara||{};
   const K=S.chatbotKnowledge;
   if(!K) return;
-  const norm=v=>String(v==null?"":v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[०-९]/g,d=>"0123456789"["०१२३४५६७८९".indexOf(d)]).replace(/₹|rs\.?|rupees?|inr/gi," ").replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
+  const norm=v=>String(v==null?"":v).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[०-९]/g,d=>"0123456789"["०१२३४५६७८९".indexOf(d)]).replace(/₹|rs\\.?|rupees?|inr|रुपये|रुपए|रूपये|रु/gi," ").replace(/[^\\p{L}\\p{N}]+/gu," ").replace(/\\s+/g," ").trim();
   const has=(text,words)=>words.some(w=>text.includes(norm(w)));
   const price=v=>Number(v)||0;
   const format=n=>S.utils?S.utils.formatPrice(n):"₹"+n;
