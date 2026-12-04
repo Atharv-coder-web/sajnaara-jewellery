@@ -35,7 +35,7 @@ Keep this on until every sample entry in `js/products.js` has been replaced with
 Open `js/config.js`, find `whatsapp`, and replace the placeholder number:
 
 ```js
-number: "919876543210",
+number: "9876543210",
 ```
 
 Enter the 10-digit Indian mobile number, digits only. The site adds India's
