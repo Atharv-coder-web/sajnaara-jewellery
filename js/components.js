@@ -25,7 +25,7 @@
     const words = String(config.brand.name).split(" ");
     const first = words.shift();
     return '<a class="brand" href="index.html" aria-label="' + esc(config.brand.name) + ' home">' +
-      '<span class="brand-logo" data-logo-slot><span>' + esc(config.brand.logo.placeholderText) + '</span></span>' +
+      '<span class="brand-logo" data-logo-slot hidden></span>' +
       '<span class="brand-name"><strong>' + esc(first) + '</strong><small>' + esc(words.join(" ")) + '</small></span>' +
     '</a>';
   }
@@ -179,6 +179,7 @@
         img.alt = logo.alt || "";
         slot.textContent = "";
         slot.appendChild(img);
+        slot.hidden = false;
         slot.classList.add("has-logo");
       });
     };
