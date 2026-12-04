@@ -34,3 +34,11 @@ test("assistant can be closed with Escape", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: /sajnaara assistant/i })).toBeHidden();
 });
+test("assistant understands Hindi-script category and budget queries", async ({ page }) => {
+  await page.goto("/index.html");
+  await page.getByRole("button", { name: /open sajnaara shopping assistant/i }).click();
+  await page.locator("#sj-chat-input").fill("500 रुपये के अंदर झुमके दिखाओ");
+  await page.locator("#sj-chat-form button[type=submit]").click();
+  await expect(page.locator("#sj-chat-messages")).toContainText(/Kundan Look Jhumka Earrings/i);
+  await expect(page.locator("#sj-chat-messages")).not.toContainText(/Pearl Drop Chandbali Earrings/i);
+});
