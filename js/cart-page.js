@@ -47,7 +47,13 @@
   }
 
   function updateWarning() {
-    $("waWarning").hidden = S.whatsapp.isConfigured();
+    $("waWarning").hidden = config.catalogueMode || S.whatsapp.isConfigured();
+    form.hidden = !!config.catalogueMode;
+    if (config.catalogueMode) {
+      const status = $("sendStatus");
+      status.textContent = "This is a sample catalogue. Ordering is not enabled yet.";
+      status.hidden = false;
+    }
   }
 
   /* ---------- Pieces removed because they sold out ---------- */
