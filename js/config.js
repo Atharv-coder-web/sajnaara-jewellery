@@ -11,6 +11,10 @@
 
   const config = {
 
+    /* Set true while the catalogue still contains demo products.
+       Switch to false only after replacing every sample listing with real stock. */
+    catalogueMode: true,
+
     /* ---------------------------------------------------------------
        1. BRAND
        Logo: save your peacock logo as assets/logo/logo.png (or change
