@@ -20,6 +20,9 @@
       const p=doc.createElement("p");p.textContent=content;bubble.appendChild(p);
       (parts||[]).forEach(product=>{
         const card=doc.createElement("article");card.className="sj-chat-product";
+        if(Array.isArray(product.images)&&product.images[0]){
+          const image=doc.createElement("img");image.className="sj-chat-product-image";image.src=product.images[0];image.alt=product.name;image.loading="lazy";card.appendChild(image);
+        }
         const a=doc.createElement("a");a.href=U.productUrl(product.id);a.textContent=product.name;a.className="sj-chat-product-name";
         const price=doc.createElement("strong");price.textContent=U.formatPrice(product.price);
         const category=doc.createElement("small");category.textContent=U.categoryName(product.category);
