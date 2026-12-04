@@ -196,10 +196,8 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
 }
 
-/* Laptop and iPad landscape: the filter box is always shown */
-@media (min-width: 1024px) {
-  .shop-layout > .filter-panel { display: block !important; }
-}
+/* Desktop filters use the panel's normal display. Do not override [hidden]:
+   catalogue preview intentionally hides filters at every viewport width. */
 
 /* iPad portrait and phones: filters open from the "Filters" button */
 @media (max-width: 1023px) {
