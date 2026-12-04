@@ -48,5 +48,5 @@
     panel.insertBefore(handoff,panel.querySelector(".sj-chat-foot"));
     addMessage(engine.welcome("en"),"bot");
   }
-  Promise.resolve(S.productsReady).then(mount);
+  mount();
 })(window);
