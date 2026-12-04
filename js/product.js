@@ -120,7 +120,7 @@
   const ask = doc.getElementById("askBtn");
   if (ask) { ask.addEventListener("click", function () { S.whatsapp.openChat(S.whatsapp.buildProductEnquiry(product)); }); }
 
-  if (product.inStock) {
+  if (product.inStock && !config.catalogueMode) {
     const minus = doc.getElementById("qtyMinus");
     const plus = doc.getElementById("qtyPlus");
     const value = doc.getElementById("qtyValue");
