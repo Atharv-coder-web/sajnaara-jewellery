@@ -304,7 +304,7 @@
       : (p.inStock
         ? '<button class="btn btn-primary btn-small" type="button" data-add-to-cart="' + esc(p.id) + '">Add to cart</button>'
         : '<button class="btn btn-outline btn-small" type="button" disabled>Sold out</button>');
-    return '<article class="product-card' + (p.inStock ? '' : ' is-soldout') + '" data-product-id="' + esc(p.id) + '">' +
+    return '<article class="product-card' + (!demo && !p.inStock ? ' is-soldout' : '') + '" data-product-id="' + esc(p.id) + '">' +
       '<a class="product-card-media" href="' + esc(url) + '" tabindex="-1" aria-hidden="true">' +
         imgHtml(src, "", fallback, { lazy: true }) +
         (badge ? '<span class="badge' + (badge.cls ? ' ' + badge.cls : '') + '">' + esc(badge.label) + '</span>' : '') +
