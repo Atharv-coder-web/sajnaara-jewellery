@@ -42,7 +42,7 @@ test("assistant understands Hindi-script category and budget queries", async ({ 
   await page.getByRole("button", { name: /open sajnaara shopping assistant/i }).click();
   await page.locator("#sj-chat-input").fill("700 रुपये के अंदर झुमके दिखाओ");
   await page.locator("#sj-chat-form button[type=submit]").click();
-  await expect(page.locator("#sj-chat-messages")).toContainText(/matching|couldn't find|taking longer/i);
+  await expect(page.locator("#sj-chat-messages")).toContainText(/matching|couldn't find|taking longer|नहीं मिले/i);
   const actual = await page.evaluate(() => (window.Sajnaara.products || []).map(p => p.name));
   const shown = await page.locator(".sj-chat-product-name").allTextContents();
   for (const name of shown) expect(actual).toContain(name);
