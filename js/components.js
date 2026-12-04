@@ -140,7 +140,7 @@
           address + hours +
         '</address></div>' +
       '</div>' +
-      '<div class="container footer-bottom"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(config.brand.name) + '. All rights reserved.</p><p>Orders are confirmed on WhatsApp.</p></div>' +
+      '<div class="container footer-bottom"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(config.brand.name) + '. All rights reserved.</p><p>' + (config.catalogueMode ? 'Catalogue preview. Ordering is not enabled yet.' : 'Orders are confirmed on WhatsApp.') + '</p></div>' +
     '</footer>';
   }
   function drawerHtml() {
