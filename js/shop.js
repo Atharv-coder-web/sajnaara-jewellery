@@ -33,7 +33,10 @@
 
   const wishOn = U.wishlistEnabled();
   const categoryIds = config.categories.map(function (c) { return c.id; });
-  const sortValues = config.shop.sortOptions.map(function (o) { return o.value; });
+  const availableSortOptions = config.shop.sortOptions.filter(function (o) {
+    return !config.catalogueMode || (o.value !== "price-asc" && o.value !== "price-desc");
+  });
+  const sortValues = availableSortOptions.map(function (o) { return o.value; });
   const state = { q: "", category: "", sort: config.shop.defaultSort, min: "", max: "", stock: false, saved: false };
 
   /* ---------- Read and write the web address ---------- */
@@ -51,9 +54,11 @@
     if (q) { state.q = q.trim(); }
     if (category && categoryIds.indexOf(category) !== -1) { state.category = category; }
     if (sort && sortValues.indexOf(sort) !== -1) { state.sort = sort; }
-    state.min = parsePrice(U.getParam("min"));
-    state.max = parsePrice(U.getParam("max"));
-    state.stock = U.getParam("stock") === "1";
+    if (!config.catalogueMode) {
+      state.min = parsePrice(U.getParam("min"));
+      state.max = parsePrice(U.getParam("max"));
+      state.stock = U.getParam("stock") === "1";
+    }
     state.saved = wishOn && U.getParam("saved") === "1";
   }
 
@@ -72,7 +77,7 @@
   /* ---------- Build the controls ---------- */
 
   function buildSort() {
-    els.sort.innerHTML = config.shop.sortOptions.map(function (o) {
+    els.sort.innerHTML = availableSortOptions.map(function (o) {
       return '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>';
     }).join("");
   }
@@ -117,6 +122,7 @@
   }
 
   function setPricePlaceholders() {
+    if (config.catalogueMode) { return; }
     const prices = S.products.map(function (p) { return p.price; });
     if (!prices.length) { return; }
     els.min.placeholder = String(Math.floor(Math.min.apply(null, prices)));
@@ -239,6 +245,11 @@
   /* ---------- Start ---------- */
 
   readUrl();
+  if (config.catalogueMode) {
+    // Price and stock filters are based on sample data until the real catalogue is added.
+    els.panel.hidden = true;
+    els.toggle.hidden = true;
+  }
   buildSort();
   buildChips();
   setPricePlaceholders();
