@@ -429,7 +429,19 @@
 
   /* ---------- Start ---------- */
 
+  function applyCatalogueRobots() {
+    if (!config.catalogueMode) { return; }
+    let meta = doc.querySelector('meta[name="robots"]');
+    if (!meta) {
+      meta = doc.createElement("meta");
+      meta.name = "robots";
+      doc.head.appendChild(meta);
+    }
+    meta.content = "noindex, nofollow";
+  }
+
   function init() {
+    applyCatalogueRobots();
     mount();
     loadLogo();
     bindConfig();
