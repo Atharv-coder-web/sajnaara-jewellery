@@ -451,6 +451,29 @@
     meta.content = "noindex, nofollow";
   }
 
+  /* ---------- Shopping assistant loader ---------- */
+  function loadChatbot() {
+    if (doc.getElementById("sajnaara-chat-styles")) { return; }
+    const css = doc.createElement("link");
+    css.id = "sajnaara-chat-styles";
+    css.rel = "stylesheet";
+    css.href = "css/chatbot.css";
+    doc.head.appendChild(css);
+    const files = ["js/chatbot-knowledge.js", "js/chatbot-engine.js", "js/chatbot-ui.js"];
+    function next(index) {
+      if (index >= files.length) { return; }
+      const script = doc.createElement("script");
+      script.src = files[index];
+      script.async = false;
+      script.onload = function () { next(index + 1); };
+      script.onerror = function () {
+        if (global.console) { global.console.error("[Sajnaara assistant] Could not load " + files[index]); }
+      };
+      doc.body.appendChild(script);
+    }
+    next(0);
+  }
+
   function init() {
     applyCatalogueRobots();
     mount();
@@ -460,6 +483,7 @@
     refreshBadges();
     renderDrawer();
     if (S.whatsapp) { S.whatsapp.bindLinks(doc); }
+    loadChatbot();
   }
 
   S.ui = Object.freeze({ toast: toast, openDrawer: openDrawer, closeDrawer: closeDrawer, refreshBadges: refreshBadges });
