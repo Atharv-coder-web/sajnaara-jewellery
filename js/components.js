@@ -100,7 +100,7 @@
       const url = new URL(String(value || ""));
       return (url.protocol === "https:" || url.protocol === "http:") &&
         url.hostname.indexOf(".") !== -1 &&
-        url.pathname.replace(/\/+ /g, "").length > 0;
+        url.pathname.replace(/\/+/g, "").length > 0;
     } catch (e) { return false; }
   }
 
