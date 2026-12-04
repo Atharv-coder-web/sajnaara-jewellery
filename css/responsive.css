@@ -175,3 +175,59 @@
   .price-now { font-size: 1.05rem; }
   .buy-row .btn { flex-basis: 100%; }
 }
+
+/* =========================================================
+   SHOP PAGE LAYOUT FIX
+   Flexible filter/results layout and space-aware product cards.
+   ========================================================= */
+
+/* Filter box + products side by side (flexible, never a fixed 2-column grid) */
+.shop-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  margin-top: 2rem;
+}
+.shop-layout > .filter-panel { flex: 0 0 260px; width: 260px; }
+.shop-layout > .shop-results { flex: 1 1 0; min-width: 0; }
+
+/* As many columns as fit, never narrower than about 190px */
+.shop-results .product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+}
+
+/* Laptop and iPad landscape: the filter box is always shown */
+@media (min-width: 1024px) {
+  .shop-layout > .filter-panel { display: block !important; }
+}
+
+/* iPad portrait and phones: filters open from the "Filters" button */
+@media (max-width: 1023px) {
+  .shop-layout { flex-direction: column; align-items: stretch; margin-top: 1.5rem; }
+  .shop-layout > .filter-panel { flex: none; width: auto; }
+}
+
+/* Phones: two columns */
+@media (max-width: 767px) {
+  .shop-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Safety net: repeats the last rules of the earlier components.js addition,
+   so nothing is missing if that paste was cut short. Safe to repeat. */
+.section--tight { padding-block: clamp(2rem, 5vw, 3.5rem) var(--section-y); }
+.product-info .btn-block + .btn-block { margin-top: 0.85rem; }
+.product-ask { margin-top: 1rem; }
+.cart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+.cart-items + p { margin-top: 1.5rem; }
+.cart-summary form h3 { margin-bottom: 1rem; }
+.cart-summary .check { margin-top: 1rem; }
+.cart-summary .notice { margin-top: 1rem; }
+#cartNotice { margin-bottom: 1.5rem; }
+
+/* "Saved items": heart icon in the header, and a menu item only on small phones */
+.nav-saved { display: none; }
+@media (max-width: 479px) {
+  .header-saved { display: none; }
+  .nav-saved { display: list-item; }
+}
+
