@@ -8,10 +8,9 @@
 
   const S = (global.Sajnaara = global.Sajnaara || {});
   const config = S.config;
-  const products = S.products;
   const doc = global.document;
 
-  if (!config || !products) {
+  if (!config || !S.products) {
     if (global.console) { global.console.error("[Sajnaara] js/config.js and js/products.js must load before js/utils.js."); }
     return;
   }
@@ -66,12 +65,16 @@
 
   /* ---------- Catalogue lookups ---------- */
 
-  const productIndex = Object.create(null);
-  products.forEach(function (p) { productIndex[p.id] = p; });
   const categoryIndex = Object.create(null);
   config.categories.forEach(function (c) { categoryIndex[c.id] = c; });
 
-  function getProduct(id) { return productIndex[id] || null; }
+  function getProduct(id) {
+    const currentProducts = S.products || [];
+    for (let i = 0; i < currentProducts.length; i += 1) {
+      if (currentProducts[i].id === id) { return currentProducts[i]; }
+    }
+    return null;
+  }
   function getCategory(id) { return categoryIndex[id] || null; }
   function categoryName(id) { const c = getCategory(id); return c ? c.name : ""; }
   function discountPercent(p) { return p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0; }
