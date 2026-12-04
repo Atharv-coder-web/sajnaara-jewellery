@@ -46,9 +46,9 @@
 
     /* ---------------------------------------------------------------
        3. WHATSAPP ORDERING
-       number: country code followed by the number, digits only.
-         No +, spaces or dashes. For an Indian mobile number that is
-         91 followed by the 10 digits, for example 919876543210.
+       number: enter a 10-digit Indian mobile number or a full international
+         number, digits only. A 10-digit number is automatically prefixed
+         with India's country code (91).
        Until you replace the placeholder below, WhatsApp buttons show a
        reminder instead of opening a chat.
        --------------------------------------------------------------- */
