@@ -3,7 +3,6 @@ const { test, expect } = require("@playwright/test");
 test("shopping assistant opens and searches only the live catalogue", async ({ page }) => {
   await page.goto("/index.html");
   const catalogue = await page.evaluate(async () => {
-    await window.Sajnaara.productsReady;
     return (window.Sajnaara.products || []).filter(p => p.category === "earrings" && Number(p.price) <= 700).sort((a,b) => Number(a.price)-Number(b.price)).slice(0,4).map(p => p.name);
   });
   const launcher = page.getByRole("button", { name: /open sajnaara shopping assistant/i });
