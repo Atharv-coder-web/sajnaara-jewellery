@@ -38,7 +38,7 @@ test("catalogue preview does not expose sample prices, stock or ordering control
 
   const firstProductId = await page.evaluate(() => window.Sajnaara.products[0].id);
   await page.goto("/product.html?id=" + encodeURIComponent(firstProductId));
-  await expect(page.locator(".product-info .notice--warn")).toBeVisible();
+  await expect(page.locator(".product-info .notice--warn").first()).toBeVisible();
   await expect(page.locator("#addBtn")).toHaveCount(0);
   await expect(page.locator("#orderBtn")).toHaveCount(0);
   await expect(page.locator(".product-info .stock")).toHaveCount(0);
