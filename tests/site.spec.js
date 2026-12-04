@@ -73,3 +73,20 @@ test("key pages do not create horizontal overflow on a phone viewport", async ({
     expect(widths.content, path + " horizontal overflow").toBeLessThanOrEqual(widths.viewport);
   }
 });
+
+test("Shop product cards stay readable on iPad portrait and landscape", async ({ page }) => {
+  await page.goto("/shop.html");
+  const grid = page.locator(".shop-results .product-grid");
+  const firstCard = grid.locator(".product-card").first();
+  await expect(grid).toBeVisible();
+  await expect(firstCard).toBeVisible();
+
+  for (const viewport of [
+    { width: 820, height: 1180 },
+    { width: 1180, height: 820 }
+  ]) {
+    await page.setViewportSize(viewport);
+    const cardWidth = await firstCard.evaluate(element => element.getBoundingClientRect().width);
+    expect(cardWidth, `product card too narrow at ${viewport.width}px viewport`).toBeGreaterThanOrEqual(190);
+  }
+});
