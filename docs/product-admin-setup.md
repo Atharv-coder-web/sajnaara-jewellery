@@ -27,11 +27,15 @@ values ('PASTE-AUTH-USER-UUID-HERE');
 
 Only UUIDs explicitly added to `admin_users` can create, edit or delete products and upload images. Public visitors can only read the product catalogue and public product images.
 
-## 3. Open the dashboard
+## 3. Connect the public storefront
+
+The public home, shop, product and cart pages read products from the Supabase `products` table when the URL and anon key are configured. If those settings are blank, the existing local preview catalogue is used. Once your real products are in the database and you are ready to accept orders, change `catalogueMode: true` to `catalogueMode: false` once in `js/config.js`. Do not do this while sample products are still being shown.
+
+## 4. Open the dashboard
 
 After the website is deployed, visit `/admin.html`, sign in with the email user created above, and add a product. Use a unique SKU for every item. Multiple JPG, PNG or WebP photos can be selected together; each image must be 5 MB or smaller.
 
-## 4. Product fields
+## 5. Product fields
 
 The dashboard stores the SKU, product name, category, selling price, optional MRP, description, full details, material, colour, size, search tags, images, stock status and homepage-featured status.
 
