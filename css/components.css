@@ -294,3 +294,6 @@
   .cart-line { grid-template-columns: 72px minmax(0, 1fr); }
   .cart-line-side { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
 }
+
+.badge--sample { background: var(--gold-deep); }
+.sample-status { color: var(--ink-soft); font-size: var(--fs-xs); font-weight: 500; }
