@@ -49,8 +49,8 @@
        number: enter a 10-digit Indian mobile number or a full international
          number, digits only. A 10-digit number is automatically prefixed
          with India's country code (91).
-       Until you replace the placeholder below, WhatsApp buttons show a
-       reminder instead of opening a chat.
+       If the number is missing or invalid, WhatsApp buttons show a reminder
+       instead of opening a chat.
        --------------------------------------------------------------- */
     whatsapp: {
       number: "9811130467",
