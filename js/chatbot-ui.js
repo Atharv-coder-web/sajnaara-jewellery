@@ -4,7 +4,6 @@
   const S=global.Sajnaara||{},doc=global.document;
   if(!S.chatbotEngine||!S.chatbotKnowledge||!S.utils)return;
   const K=S.chatbotKnowledge,U=S.utils,lang=()=>/[\u0900-\u097F]/.test((input&&input.value)||"")?"hi":"en";
-  const esc=U.esc;
   function mount(){
     if(doc.getElementById("sajnaara-chat-launcher"))return;
     const launcher=doc.createElement("button");
