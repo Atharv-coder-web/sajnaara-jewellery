@@ -25,7 +25,17 @@
     const {data:{session}}=await client.auth.getSession();
     if(!session){setSignedIn(null);return;}
     const {data,error}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
-    if(error||!data){await client.auth.signOut();setSignedIn(null);message("loginMessage","This account is not authorised to manage the catalogue.",true);return;}
+    if(error){
+      console.error("SAJNAARA admin access check failed:",error);
+      setSignedIn(null);
+      message("loginMessage","Could not verify admin access: "+error.message+" (code: "+(error.code||"unknown")+"). Check the admin_users SELECT permission / RLS policy in Supabase.",true);
+      return;
+    }
+    if(!data){
+      setSignedIn(null);
+      message("loginMessage","This signed-in account is not authorised to manage the catalogue. The admin_users record was not visible to this session.",true);
+      return;
+    }
     setSignedIn(session.user); await loadProducts();
   }
   async function loadProducts(){
