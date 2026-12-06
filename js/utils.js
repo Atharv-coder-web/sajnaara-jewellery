@@ -1,4 +1,4 @@
-/* SAJNAARA JEWELLERY: shared helpers
+/* KANGNAARA JEWELLERY: shared helpers
    Price formatting, web-address helpers, sample-image drawing, safe browser
    storage, form checks, and the HTML builders for product cards and cart
    lines. Every other script uses this file. You rarely need to edit it. */
@@ -11,7 +11,7 @@
   const doc = global.document;
 
   if (!config || !S.products) {
-    if (global.console) { global.console.error("[Sajnaara] js/config.js and js/products.js must load before js/utils.js."); }
+    if (global.console) { global.console.error("[Kangnaara] js/config.js and js/products.js must load before js/utils.js."); }
     return;
   }
 
