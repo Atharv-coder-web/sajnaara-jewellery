@@ -22,13 +22,13 @@
        and footer show a dashed "Your logo" slot.
        --------------------------------------------------------------- */
     brand: {
-      name: "SAJNAARA JEWELLERY",
-      shortName: "Sajnaara Jewellery",
+      name: "KANGNAARA JEWELLERY",
+      shortName: "Kangnaara Jewellery",
       tagline: "Indian artificial jewellery",
-      description: "Explore traditional Indian-inspired artificial jewellery from Sajnaara Jewellery.",
+      description: "Explore traditional Indian-inspired artificial jewellery from Kangnaara Jewellery.",
       logo: {
         src: "",
-        alt: "Sajnaara Jewellery logo",
+        alt: "Kangnaara Jewellery logo",
         placeholderText: "Your logo"
       }
     },
@@ -56,10 +56,10 @@
       number: "9811130467",
       includeProductLinks: true,
       messages: {
-        generalGreeting: "Hello Sajnaara Jewellery, I would like to know more about your jewellery.",
-        orderIntro: "Hello Sajnaara Jewellery, I would like to place this order:",
+        generalGreeting: "Hello Kangnaara Jewellery, I would like to know more about your jewellery.",
+        orderIntro: "Hello Kangnaara Jewellery, I would like to place this order:",
         orderOutro: "Please confirm availability, the delivery charge and payment details. Thank you!",
-        productEnquiry: "Hello Sajnaara Jewellery, I am interested in this piece:"
+        productEnquiry: "Hello Kangnaara Jewellery, I am interested in this piece:"
       }
     },
 

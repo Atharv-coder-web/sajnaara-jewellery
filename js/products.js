@@ -1,4 +1,4 @@
-/* SAJNAARA JEWELLERY: product catalogue
+/* KANGNAARA JEWELLERY: product catalogue
    -----------------------------------------------------------------
    This is the file where you add, change and remove products.
 
@@ -477,7 +477,7 @@
 
   function warn(message) {
     if (global.console && typeof global.console.warn === "function") {
-      global.console.warn("[Sajnaara products] " + message);
+      global.console.warn("[Kangnaara products] " + message);
     }
   }
 
