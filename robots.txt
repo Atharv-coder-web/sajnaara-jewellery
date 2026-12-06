@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://atharv-coder-web.github.io/sajnaara-jewellery/sitemap.xml
+Sitemap: https://kangnaara.in/sitemap.xml
