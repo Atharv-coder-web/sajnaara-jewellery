@@ -1,4 +1,4 @@
-# SAJNAARA product admin: one-time setup
+# KANGNAARA product admin: one-time setup
 
 The dashboard is a private product manager backed by Supabase. It does not require editing JavaScript for routine product additions. GitHub Pages remains the public website host.
 
