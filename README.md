@@ -1,6 +1,6 @@
-# sajnaara-jewellery
-Official online jewellery store for Sajnaara Jewellery
-# SAJNAARA JEWELLERY website
+# kangnaara-jewellery
+Official online jewellery store for Kangnaara Jewellery
+# KANGNAARA JEWELLERY website
 
 A static website (HTML, CSS and JavaScript only). No backend, no paid services.
 Customers order by sending a ready-written message to your WhatsApp.
