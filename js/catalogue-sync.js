@@ -29,7 +29,7 @@
     S.catalogueIsRemote=true;
     return S.products;
   })().catch(function(error){
-    if(global.console) console.error("[Sajnaara catalogue]",error);
+    if(global.console) console.error("[Kangnaara catalogue]",error);
     return S.products||[];
   });
 })(window);
