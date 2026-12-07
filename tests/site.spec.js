@@ -44,6 +44,24 @@ test("catalogue preview does not expose sample prices, stock or ordering control
   await expect(page.locator(".product-info .stock")).toHaveCount(0);
 });
 
+test("robots directives keep the homepage indexable and private or sample pages excluded", async ({ page }) => {
+  const expected = [
+    ["/index.html", "index, follow"],
+    ["/shop.html", "noindex, nofollow"],
+    ["/product.html?id=ear-001", "noindex, nofollow"],
+    ["/admin.html", "noindex, nofollow"],
+    ["/cart.html", "noindex"],
+    ["/404.html", "noindex"]
+  ];
+
+  for (const [path, directive] of expected) {
+    await page.goto(path);
+    const robots = page.locator('meta[name="robots"]');
+    await expect(robots).toHaveCount(1);
+    await expect(robots).toHaveAttribute("content", directive);
+  }
+});
+
 test("cart checkout stays disabled in catalogue preview", async ({ page }) => {
   await page.goto("/cart.html");
   await expect(page.locator("#checkoutForm")).toBeHidden();
