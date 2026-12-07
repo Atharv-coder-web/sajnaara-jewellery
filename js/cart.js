@@ -91,6 +91,9 @@
     id = String(id || "");
     qty = Math.floor(Number(qty)) || 1;
     if (qty < 1) { qty = 1; }
+    if (S.catalogueStatus === "unavailable") {
+      return fail("The catalogue is currently unavailable. Please try again later.");
+    }
     const product = U.getProduct(id);
     if (!product) { return fail("Sorry, that piece could not be found."); }
     if (config.catalogueMode) { return fail("This is a sample catalogue. Orders are not enabled yet."); }

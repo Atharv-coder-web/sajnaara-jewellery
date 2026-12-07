@@ -1,5 +1,21 @@
 const { test, expect } = require("@playwright/test");
 
+const supabaseProductsUrl = "https://qbaiphvglkqvidbzqwha.supabase.co/rest/v1/products";
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/js/backend-config.js", route => route.fulfill({
+    contentType: "application/javascript",
+    body: 'window.SAJNAARA_BACKEND = Object.freeze({ supabaseUrl: "", supabaseAnonKey: "", storageBucket: "product-images" });'
+  }));
+});
+
+async function configureSupabase(page) {
+  await page.route("**/js/backend-config.js", route => route.fulfill({
+    contentType: "application/javascript",
+    body: 'window.SAJNAARA_BACKEND = Object.freeze({ supabaseUrl: "https://qbaiphvglkqvidbzqwha.supabase.co", supabaseAnonKey: "test-publishable-key", storageBucket: "product-images" });'
+  }));
+}
+
 const pages = [
   "/index.html",
   "/shop.html",
@@ -42,6 +58,91 @@ test("catalogue preview does not expose sample prices, stock or ordering control
   await expect(page.locator("#addBtn")).toHaveCount(0);
   await expect(page.locator("#orderBtn")).toHaveCount(0);
   await expect(page.locator(".product-info .stock")).toHaveCount(0);
+});
+
+test("configured catalogue loads remote products without enabling ordering in preview mode", async ({ page }) => {
+  await configureSupabase(page);
+  await page.route(supabaseProductsUrl + "**", route => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify([{
+      id: "remote-earring",
+      sku: "REMOTE-001",
+      name: "Remote catalogue earring",
+      category: "earrings",
+      price: 725,
+      description: "Verified remote product",
+      images: [],
+      in_stock: true,
+      featured: true,
+      date_added: "2026-12-01"
+    }])
+  }));
+
+  await page.goto("/shop.html");
+  await expect(page.locator(".product-card-title")).toContainText("Remote catalogue earring");
+  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator(".product-card .sample-status").first()).toHaveText("Preview only");
+  await expect(page.locator(".product-card [data-add-to-cart]")).toHaveCount(0);
+  expect(await page.evaluate(() => window.Sajnaara.catalogueStatus)).toBe("ready");
+});
+
+test("configured catalogue with no products shows an empty-catalogue message", async ({ page }) => {
+  await configureSupabase(page);
+  await page.route(supabaseProductsUrl + "**", route => route.fulfill({
+    contentType: "application/json",
+    body: "[]"
+  }));
+
+  await page.goto("/shop.html");
+  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator("#productGrid")).toContainText("No products available yet");
+  await expect(page.locator("#productGrid .product-card")).toHaveCount(0);
+  expect(await page.evaluate(() => window.Sajnaara.catalogueStatus)).toBe("empty");
+
+  await page.goto("/");
+  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator("#featuredGrid")).toContainText("No products available yet");
+
+  await page.goto("/product.html?id=ear-001");
+  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator("#productRoot")).toContainText("No products available yet");
+});
+
+test("catalogue request failure does not expose fallback products or order controls", async ({ page }) => {
+  await configureSupabase(page);
+  await page.route("**/js/config.js", async route => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({ response, body: body.replace("catalogueMode: true", "catalogueMode: false") });
+  });
+  await page.route(supabaseProductsUrl + "**", route => route.fulfill({
+    status: 503,
+    contentType: "application/json",
+    body: JSON.stringify({ message: "Service unavailable" })
+  }));
+
+  await page.goto("/shop.html");
+  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator("#productGrid")).toContainText("Catalogue unavailable");
+  await expect(page.locator("#productGrid .product-card")).toHaveCount(0);
+  expect(await page.evaluate(() => window.Sajnaara.products.length)).toBe(0);
+  expect(await page.evaluate(() => window.Sajnaara.catalogueStatus)).toBe("unavailable");
+
+  const addResult = await page.evaluate(() => window.Sajnaara.cart.add("ear-001", 1));
+  expect(addResult.ok).toBe(false);
+  expect(addResult.message).toContain("catalogue is currently unavailable");
+
+  await page.goto("/product.html?id=ear-001");
+  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator("#productRoot")).toContainText("Catalogue unavailable");
+  await expect(page.locator("#addBtn, #orderBtn")).toHaveCount(0);
+
+  await page.goto("/");
+  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator("#featuredGrid")).toContainText("Catalogue unavailable");
+
+  await page.goto("/cart.html");
+  await expect(page.locator("#catalogueStatus")).toContainText("The catalogue is currently unavailable");
 });
 
 test("robots directives keep the homepage indexable and private or sample pages excluded", async ({ page }) => {

@@ -170,6 +170,30 @@
     if (!doc.getElementById("cartDrawer")) { doc.body.insertAdjacentHTML("beforeend", drawerHtml()); }
   }
 
+  function updateCatalogueStatus() {
+    if (!doc.body.classList.contains("page-cart")) { return; }
+    const main = $("#main");
+    if (!main) { return; }
+    let status = $("#catalogueStatus");
+    if (!status) {
+      status = doc.createElement("div");
+      status.id = "catalogueStatus";
+      status.className = "container notice notice--warn";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      main.insertBefore(status, main.firstChild);
+    }
+    if (S.catalogueStatus === "unavailable") {
+      status.textContent = "The catalogue is currently unavailable. Please try again later. Products and ordering are temporarily unavailable.";
+      status.hidden = false;
+    } else if (S.catalogueStatus === "empty") {
+      status.textContent = "No products are available right now. Please check back soon.";
+      status.hidden = false;
+    } else {
+      status.hidden = true;
+    }
+  }
+
   /* ---------- Logo: shows your file if it exists, otherwise the dashed slot ---------- */
 
   function loadLogo() {
@@ -452,6 +476,8 @@
   function init() {
     applyCatalogueRobots();
     mount();
+    updateCatalogueStatus();
+    Promise.resolve(S.productsReady).then(updateCatalogueStatus);
     loadLogo();
     bindConfig();
     bindEvents();

@@ -192,6 +192,14 @@
     syncToggleLabel();
 
     if (!list.length) {
+      if (S.catalogueStatus === "unavailable" || S.catalogueStatus === "empty") {
+        const unavailable = S.catalogueStatus === "unavailable";
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>' +
+          (unavailable ? "Catalogue unavailable" : "No products available yet") +
+          '</h2><p>' + (unavailable ? "Please try again later." : "Please check back soon.") + '</p></div>';
+        els.count.textContent = unavailable ? "Catalogue unavailable" : "No products available";
+        return;
+      }
       const nothingSaved = state.saved && S.wishlist.count() === 0;
       grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">' +
         '<h2>' + (nothingSaved ? "No saved items yet" : "No pieces match your search") + '</h2>' +

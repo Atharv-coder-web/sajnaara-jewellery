@@ -45,7 +45,11 @@
     if (!grid) { return; }
     const list = pickFeatured();
     if (!list.length) {
-      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>New pieces are on the way</h2><p>Please check back soon.</p></div>';
+      const unavailable = S.catalogueStatus === "unavailable";
+      const empty = S.catalogueStatus === "empty";
+      const title = unavailable ? "Catalogue unavailable" : empty ? "No products available yet" : "New pieces are on the way";
+      const message = unavailable ? "Please try again later." : "Please check back soon.";
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>' + esc(title) + '</h2><p>' + esc(message) + '</p></div>';
       return;
     }
     grid.innerHTML = list.map(function (p) { return U.productCardHtml(p); }).join("");

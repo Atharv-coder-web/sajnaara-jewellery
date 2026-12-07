@@ -25,10 +25,23 @@
   /* ---------- Piece not found ---------- */
 
   if (!product) {
-    doc.title = "Piece not found | " + config.brand.name;
-    if (crumbs) { crumbs.innerHTML = '<ol><li><a href="index.html">Home</a></li><li><a href="shop.html">Shop</a></li><li aria-current="page">Not found</li></ol>'; }
-    root.innerHTML = '<div class="empty-state"><h1 class="sr-only">Piece not found</h1><h2>We could not find that piece</h2>' +
-      '<p>It may have been removed, or the link may be incomplete.</p><a class="btn btn-primary" href="shop.html">Browse all jewellery</a></div>';
+    const catalogueUnavailable = S.catalogueStatus === "unavailable";
+    const catalogueEmpty = S.catalogueStatus === "empty";
+    const unavailableTitle = catalogueUnavailable ? "Catalogue unavailable" : catalogueEmpty ? "No products available" : "Piece not found";
+    doc.title = unavailableTitle + " | " + config.brand.name;
+    if (crumbs) {
+      crumbs.innerHTML = '<ol><li><a href="index.html">Home</a></li><li><a href="shop.html">Shop</a></li><li aria-current="page">' +
+        esc(unavailableTitle) + '</li></ol>';
+    }
+    if (catalogueUnavailable || catalogueEmpty) {
+      root.innerHTML = '<div class="empty-state"><h1>' +
+        (catalogueUnavailable ? "Catalogue unavailable" : "No products available yet") +
+        '</h1><p>' + (catalogueUnavailable ? "Please try again later. No products or ordering are available right now." : "Please check back soon.") +
+        '</p><a class="btn btn-outline" href="shop.html">Return to shop</a></div>';
+    } else {
+      root.innerHTML = '<div class="empty-state"><h1 class="sr-only">Piece not found</h1><h2>We could not find that piece</h2>' +
+        '<p>It may have been removed, or the link may be incomplete.</p><a class="btn btn-primary" href="shop.html">Browse all jewellery</a></div>';
+    }
     return;
   }
 

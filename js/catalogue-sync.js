@@ -1,9 +1,18 @@
 /* Loads the live catalogue from Supabase when configured.
-   Without backend credentials, the local preview catalogue remains available. */
+   The local preview catalogue is used only when Supabase is not configured. */
 (function(global){
   "use strict";
   const S=global.Sajnaara=global.Sajnaara||{};
   const cfg=global.SAJNAARA_BACKEND||{};
+  const hasSupabaseConfig=!!(cfg.supabaseUrl||cfg.supabaseAnonKey);
+  S.catalogueStatus=hasSupabaseConfig?"loading":"preview";
+  if(hasSupabaseConfig){
+    S.products=Object.freeze([]);
+    S.catalogueIsRemote=false;
+  }
+  function setStatus(status){
+    S.catalogueStatus=status;
+  }
   function normalise(row,index){
     return Object.freeze({
       id:String(row.id||""), sku:String(row.sku||""), name:String(row.name||""),
@@ -17,19 +26,27 @@
     });
   }
   S.productsReady=(async function(){
-    if(!cfg.supabaseUrl||!cfg.supabaseAnonKey) return S.products||[];
+    if(!hasSupabaseConfig) return S.products||[];
+    if(!cfg.supabaseUrl||!cfg.supabaseAnonKey){
+      throw new Error("Catalogue service is not fully configured.");
+    }
     const base=cfg.supabaseUrl.replace(/\/$/,"");
     const response=await fetch(base+"/rest/v1/products?select=*&order=date_added.desc,created_at.desc",{
       headers:{apikey:cfg.supabaseAnonKey,Authorization:"Bearer "+cfg.supabaseAnonKey}
     });
     if(!response.ok) throw new Error("Catalogue service returned "+response.status);
     const rows=await response.json();
+    if(!Array.isArray(rows)) throw new Error("Catalogue service returned an invalid response.");
     const products=rows.map(normalise).filter(p=>p.id&&p.name&&p.price>0);
     S.products=Object.freeze(products);
     S.catalogueIsRemote=true;
+    setStatus(products.length?"ready":"empty");
     return S.products;
   })().catch(function(error){
     if(global.console) console.error("[Kangnaara catalogue]",error);
-    return S.products||[];
+    S.products=Object.freeze([]);
+    S.catalogueIsRemote=false;
+    setStatus("unavailable");
+    return S.products;
   });
 })(window);
