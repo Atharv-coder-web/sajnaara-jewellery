@@ -26,6 +26,65 @@ async function disableCataloguePreview(page) {
   });
 }
 
+async function mockAdmin(page, authorized = true, schemaReady = true) {
+  await configureSupabase(page);
+  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", route => route.fulfill({
+    contentType: "application/javascript",
+    body: `window.__adminState = { products: [], inserts: [], updates: [], deletes: [], uploads: [], storageRemovals: [] };
+      window.supabase = { createClient: function () {
+        return {
+          auth: {
+            getSession: async function () { return { data: { session: { user: { id: "admin-test" } } }, error: null }; },
+            onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; },
+            signOut: async function () { return { error: null }; },
+            signInWithPassword: async function () { return { error: null }; }
+          },
+          from: function (table) {
+            const state = window.__adminState;
+            const query = { action: "select", row: null, filter: null, payload: null };
+            query.select = function () { return query; };
+            query.eq = function (key, value) { query.filter = { key: key, value: value }; return query; };
+            query.order = async function () {
+              return ${schemaReady ? "true" : "false"}
+                ? { data: state.products.slice(), error: null }
+                : { data: null, error: { code: "42703", message: "column products.is_sample does not exist" } };
+            };
+            query.maybeSingle = async function () {
+              if (table === "admin_users") return { data: ${authorized ? '{ user_id: "admin-test" }' : "null"}, error: null };
+              const row = state.products.find(item => query.filter && item[query.filter.key] === query.filter.value);
+              if (query.action === "update" && row) { Object.assign(row, query.payload); state.updates.push(query.payload); }
+              if (query.action === "delete" && row) { state.products.splice(state.products.indexOf(row), 1); state.deletes.push(row.id); }
+              return { data: row ? { id: row.id } : null, error: null };
+            };
+            query.single = async function () {
+              if (query.action === "insert") {
+                if (state.products.some(item => item.id === query.payload.id || item.sku === query.payload.sku)) {
+                  return { data: null, error: { code: "23505", message: "duplicate key" } };
+                }
+                state.products.push(query.payload);
+                state.inserts.push(query.payload);
+                return { data: { id: query.payload.id }, error: null };
+              }
+              return query.maybeSingle();
+            };
+            query.insert = function (payload) { query.action = "insert"; query.payload = payload; return query; };
+            query.update = function (payload) { query.action = "update"; query.payload = payload; return query; };
+            query.delete = function () { query.action = "delete"; return query; };
+            return query;
+          },
+          storage: { from: function () { return {
+            upload: async function (path, file, options) {
+              window.__adminState.uploads.push({ path: path, type: options.contentType, size: file.size });
+              return { error: null };
+            },
+            getPublicUrl: function (path) { return { data: { publicUrl: "https://images.example.test/" + path } }; },
+            remove: async function (paths) { window.__adminState.storageRemovals.push(paths); return { error: null }; }
+          }; } }
+        };
+      } };`
+  }));
+}
+
 function realProduct(overrides = {}) {
   return {
     id: "verified-earring",
@@ -161,15 +220,14 @@ test("only active, verified, in-stock, orderable products get purchase controls"
 
   await expect(page.locator('[data-product-id="verified-earring"] [data-add-to-cart]')).toBeVisible();
   await expect(page.locator('[data-product-id="sample-item"] [data-add-to-cart]')).toHaveCount(0);
-  await expect(page.locator('[data-product-id="sample-item"]')).toContainText("Sample listing");
-  await expect(page.locator('[data-product-id="sample-item"]')).not.toContainText("₹");
+  await expect(page.locator('[data-product-id="sample-item"]')).toHaveCount(0);
   await expect(page.locator('[data-product-id="archived-item"]')).toHaveCount(0);
   await expect(page.locator('[data-product-id="not-orderable-item"] [data-add-to-cart]')).toHaveCount(0);
   await expect(page.locator('[data-product-id="sold-out-item"] [data-add-to-cart]')).toHaveCount(0);
 
   await page.goto("/product.html?id=sample-item");
   await expect(page.locator("#addBtn, #orderBtn")).toHaveCount(0);
-  await expect(page.locator("#productRoot")).toContainText("Sample listing");
+  await expect(page.locator("#productRoot")).toContainText("Piece not found");
 });
 
 test("cart quantity updates reject a product that becomes inactive", async ({ page }) => {
@@ -426,6 +484,18 @@ test("database schema migrates old out-of-stock orderability and constrains futu
   const schema = fs.readFileSync(path.join(__dirname, "../supabase/schema.sql"), "utf8");
   expect(schema).toMatch(/update\s+public\.products\s+set\s+is_orderable\s*=\s*false\s+where\s+is_orderable\s+and\s+not\s+in_stock\s*;/i);
   expect(schema).toMatch(/constraint\s+products_orderable_status_check\s+check\s*\(\s*not\s+is_orderable\s+or\s*\(\s*is_active\s+and\s+not\s+is_sample\s+and\s+in_stock\s*\)\s*\)/i);
+  expect(schema).toMatch(/sku\s+text\s+not\s+null\s+unique/i);
+  expect(schema).toMatch(/price\s+integer\s+not\s+null\s+check\s*\(price\s*>\s*0\)/i);
+  expect(schema).toMatch(/file_size_limit\s*=\s*5242880/i);
+  expect(schema).toMatch(/array\s*\[\s*'image\/jpeg'\s*,\s*'image\/png'\s*,\s*'image\/webp'\s*\]/i);
+});
+
+test("product writes and image uploads require an authenticated admin record", () => {
+  const schema = fs.readFileSync(path.join(__dirname, "../supabase/schema.sql"), "utf8");
+  expect(schema).toMatch(/for\s+insert\s+to\s+authenticated\s+with\s+check\s*\(\s*exists\s*\(\s*select\s+1\s+from\s+public\.admin_users\s+where\s+user_id\s*=\s*auth\.uid\(\)/i);
+  expect(schema).toMatch(/for\s+update\s+to\s+authenticated\s+using\s*\(\s*exists\s*\(\s*select\s+1\s+from\s+public\.admin_users\s+where\s+user_id\s*=\s*auth\.uid\(\)/i);
+  expect(schema).toMatch(/for\s+delete\s+to\s+authenticated\s+using\s*\(\s*exists\s*\(\s*select\s+1\s+from\s+public\.admin_users\s+where\s+user_id\s*=\s*auth\.uid\(\)/i);
+  expect(schema).toMatch(/for\s+insert\s+to\s+authenticated\s+with\s+check\s*\(\s*bucket_id\s*=\s*'product-images'/i);
 });
 
 test("configured catalogue loads remote products without enabling ordering in preview mode", async ({ page }) => {
@@ -441,6 +511,8 @@ test("configured catalogue loads remote products without enabling ordering in pr
       description: "Verified remote product",
       images: [],
       in_stock: true,
+      is_sample: false,
+      is_active: true,
       featured: true,
       date_added: "2026-12-01"
     }])
@@ -448,10 +520,168 @@ test("configured catalogue loads remote products without enabling ordering in pr
 
   await page.goto("/shop.html");
   await expect(page.locator(".product-card-title")).toContainText("Remote catalogue earring");
-  await expect(page.locator("#catalogueStatus")).toHaveCount(0);
+  await expect(page.locator(".product-card .price-now")).toHaveText("₹725");
   await expect(page.locator(".product-card .sample-status").first()).toHaveText("Preview only");
   await expect(page.locator(".product-card [data-add-to-cart]")).toHaveCount(0);
   expect(await page.evaluate(() => window.Sajnaara.catalogueStatus)).toBe("ready");
+});
+
+test("remote catalogue hides samples and archived products but displays real prices and stock", async ({ page }) => {
+  await configureSupabase(page);
+  await page.route(supabaseProductsUrl + "**", route => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify([
+      realProduct({ id: "real-earring", name: "Real earring", price: 725 }),
+      realProduct({ id: "archived-earring", name: "Archived earring", is_active: false }),
+      realProduct({ id: "sample-earring", name: "Sample earring", is_sample: true })
+    ])
+  }));
+  await page.goto("/shop.html");
+
+  await expect(page.locator(".product-card")).toHaveCount(1);
+  await expect(page.locator(".product-card")).toContainText("Real earring");
+  await expect(page.locator(".product-card .price-now")).toHaveText("₹725");
+  await expect(page.locator(".product-card")).toContainText("Preview only");
+  await page.goto("/product.html?id=real-earring");
+  await expect(page.locator(".product-info .price-now")).toHaveText("₹725");
+  await expect(page.locator(".product-info .stock")).toHaveText("In stock");
+  await expect(page.locator("#addBtn, #orderBtn")).toHaveCount(0);
+  await page.goto("/product.html?id=archived-earring");
+  await expect(page.locator("#productRoot")).toContainText("Piece not found");
+});
+
+test("catalogue search, category filtering, price sorting and stock filtering work", async ({ page }) => {
+  await configureSupabase(page);
+  await page.route(supabaseProductsUrl + "**", route => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify([
+      realProduct({ id: "ring-one", name: "Pearl ring", category: "rings", price: 900 }),
+      realProduct({ id: "earring-one", name: "Jhumka earrings", category: "earrings", price: 300, tags: ["jhumka"] }),
+      realProduct({ id: "earring-two", name: "Stone earrings", category: "earrings", price: 500, in_stock: false })
+    ])
+  }));
+  await page.goto("/shop.html");
+
+  await expect(page.locator("#filterPanel")).toBeVisible();
+  await expect(page.locator("#sortSelect option[value=price-asc]")).toHaveCount(1);
+  await page.locator("#searchInput").fill("jhumka");
+  await expect(page.locator(".product-card")).toHaveCount(1);
+  await expect(page.locator(".product-card")).toContainText("Jhumka earrings");
+  await page.locator("#searchInput").fill("");
+  await page.locator("#categoryChips [data-chip=earrings]").click();
+  await page.locator("#sortSelect").selectOption("price-asc");
+  await expect(page.locator(".product-card")).toHaveCount(2);
+  await expect(page.locator(".product-card").first()).toContainText("Jhumka earrings");
+  await page.locator("#inStockOnly").check();
+  await expect(page.locator(".product-card")).toHaveCount(1);
+  await expect(page.locator(".product-card").first()).toContainText("Jhumka earrings");
+});
+
+test("admin setup denies accounts missing an admin_users record", async ({ page }) => {
+  await mockAdmin(page, false);
+  await page.goto("/admin.html");
+
+  await expect(page.locator("#loginPanel")).toBeVisible();
+  await expect(page.locator("#dashboard")).toBeHidden();
+  await expect(page.locator("#loginMessage")).toContainText("not authorised");
+});
+
+test("admin explains how to recover from an incomplete Supabase schema", async ({ page }) => {
+  await mockAdmin(page, true, false);
+  await page.goto("/admin.html");
+
+  await expect(page.locator("#setupNotice")).toBeVisible();
+  await expect(page.locator("#setupMessage")).toContainText("Stage 1 setup");
+  await expect(page.locator("#dashboard")).toBeHidden();
+  await expect(page.locator("#setupNotice a")).toHaveAttribute("href", "docs/product-admin-setup.md");
+});
+
+test("admin validates prices and actual image content before writing", async ({ page }) => {
+  await mockAdmin(page);
+  await page.goto("/admin.html");
+  await page.locator("#newProductBtn").click();
+  await page.locator("#productName").fill("Valid product");
+  await page.locator("#productSku").fill("VALID-001");
+  await page.locator("#productCategory").selectOption("earrings");
+  await page.locator("#productDescription").fill("Product description");
+  await page.locator("#productPrice").fill("1.5");
+
+  await page.locator("#productForm").evaluate(form => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  await expect(page.locator("#formMessage")).toContainText("whole number");
+  await page.locator("#productPrice").fill("100");
+  await page.locator("#productImages").setInputFiles({
+    name: "not-an-image.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("not a PNG")
+  });
+  await page.locator("#productForm").evaluate(form => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  await expect(page.locator("#formMessage")).toContainText("does not contain a valid PNG");
+  await page.locator("#imagePreview [data-remove-file]").click();
+  const oversized = Buffer.alloc(5 * 1024 * 1024 + 1);
+  oversized.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  await page.locator("#productImages").setInputFiles({
+    name: "too-large.png",
+    mimeType: "image/png",
+    buffer: oversized
+  });
+  await page.locator("#productForm").evaluate(form => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  await expect(page.locator("#formMessage")).toContainText("larger than 5 MB");
+  expect(await page.evaluate(() => ({
+    inserts: window.__adminState.inserts.length,
+    uploads: window.__adminState.uploads.length
+  }))).toEqual({ inserts: 0, uploads: 0 });
+});
+
+test("admin creates, edits and deletes products while retaining storage images safely", async ({ page }) => {
+  await mockAdmin(page);
+  await page.goto("/admin.html");
+  await page.locator("#newProductBtn").click();
+  await page.locator("#productName").fill("Handmade product");
+  await page.locator("#productSku").fill("HAND-001");
+  await page.locator("#productCategory").selectOption("earrings");
+  await page.locator("#productPrice").fill("725");
+  await page.locator("#productMrp").fill("900");
+  await page.locator("#productDescription").fill("A real catalogue item");
+  await page.locator("#productVerified").check();
+  await page.locator("#productActive").check();
+  await page.locator("#productImages").setInputFiles([{
+    name: "first.png",
+    mimeType: "image/png",
+    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  }]);
+  await page.locator("#saveProductBtn").click();
+
+  await expect(page.locator("#productList")).toContainText("Handmade product");
+  const created = await page.evaluate(() => window.__adminState.products[0]);
+  expect(created.id).toBe("hand-001");
+  expect(created.sku).toBe("HAND-001");
+  expect(created.price).toBe(725);
+  expect(created.images).toHaveLength(1);
+  expect(await page.evaluate(() => window.__adminState.uploads[0].type)).toBe("image/png");
+
+  await page.locator(`[data-edit="${created.id}"]`).click();
+  await expect(page.locator("#productId")).toHaveAttribute("readonly", "");
+  await page.locator("#productName").fill("Updated product");
+  await page.locator("#imagePreview [data-remove-existing]").click();
+  await page.locator("#productImages").setInputFiles([
+    { name: "second.jpg", mimeType: "image/jpeg", buffer: Buffer.from([0xff, 0xd8, 0xff, 0x00]) },
+    { name: "third.webp", mimeType: "image/webp", buffer: Buffer.from("RIFF0000WEBP") }
+  ]);
+  await page.locator("#saveProductBtn").click();
+  await expect(page.locator("#productList")).toContainText("Updated product");
+
+  const updated = await page.evaluate(() => window.__adminState.products[0]);
+  expect(updated.id).toBe(created.id);
+  expect(updated.date_added).toBe(created.date_added);
+  expect(updated.images).toHaveLength(2);
+  expect(await page.evaluate(() => window.__adminState.uploads.map(file => file.type))).toEqual(["image/png", "image/jpeg", "image/webp"]);
+  expect(await page.evaluate(() => window.__adminState.updates)).toHaveLength(1);
+
+  page.on("dialog", dialog => dialog.accept());
+  await page.locator(`[data-delete="${created.id}"]`).click();
+  await expect(page.locator("#productList")).toContainText("No products yet");
+  expect(await page.evaluate(() => window.__adminState.deletes)).toEqual([created.id]);
+  expect(await page.evaluate(() => window.__adminState.storageRemovals)).toHaveLength(0);
 });
 
 test("configured catalogue with no products shows an empty-catalogue message", async ({ page }) => {

@@ -38,7 +38,11 @@
     if(!response.ok) throw new Error("Catalogue service returned "+response.status);
     const rows=await response.json();
     if(!Array.isArray(rows)) throw new Error("Catalogue service returned an invalid response.");
-    const products=rows.map(normalise).filter(p=>p.id&&p.name&&p.price>0);
+    const categories=(global.Sajnaara.config.categories||[]).map(category=>category.id);
+    const products=rows.map(normalise).filter(p=>
+      p.id&&p.name&&p.sku&&p.isActive&&!p.isSample&&
+      Number.isSafeInteger(p.price)&&p.price>0&&categories.indexOf(p.category)!==-1
+    );
     S.products=Object.freeze(products);
     S.catalogueIsRemote=true;
     setStatus(products.length?"ready":"empty");

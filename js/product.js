@@ -24,7 +24,7 @@
 
   /* ---------- Piece not found ---------- */
 
-  if (!product || (!config.catalogueMode && product.isActive !== true)) {
+  if (!U.isProductVisible(product)) {
     const catalogueUnavailable = S.catalogueStatus === "unavailable";
     const catalogueEmpty = S.catalogueStatus === "empty";
     const unavailableTitle = catalogueUnavailable ? "Catalogue unavailable" : catalogueEmpty ? "No products available" : "Piece not found";
@@ -52,6 +52,7 @@
   const fallback = U.placeholderImage(product.category, product.tone);
   const images = product.images.length ? product.images : [fallback];
   const hasPhotos = product.images.length > 0;
+  const sample = product.isSample !== false;
 
   doc.title = product.name + " | " + config.brand.name;
   setDescription(product.description);
@@ -83,9 +84,11 @@
 
   function buyHtml() {
     if (config.catalogueMode) {
-      return '<div class="notice notice--warn" style="margin-top:1.25rem">This is a sample listing and is not available to order.</div>';
+      return '<div class="notice notice--warn" style="margin-top:1.25rem">' +
+        (sample ? "This is a sample listing and is not available to order." : "Online ordering is not enabled yet.") +
+        '</div>';
     }
-    if (product.isSample !== false) {
+    if (sample) {
       return '<div class="notice notice--warn" style="margin-top:1.25rem">This is a sample listing and is not available to order.</div>';
     }
     if (!product.inStock) {
@@ -115,8 +118,8 @@
     '<div class="product-info">' +
       '<p class="product-cat">' + (category ? '<a href="' + esc(U.shopUrl({ category: category.id })) + '">' + esc(category.name) + '</a>' : esc(categoryLabel)) + '</p>' +
       '<h1 class="product-title">' + esc(product.name) + '</h1>' +
-      (config.catalogueMode || product.isSample !== false ? '<p class="notice notice--warn">' + (config.catalogueMode ? "Sample listing. Price and availability are not final." : "Sample listing. Not available to order.") + '</p>' : U.priceHtml(product, true)) +
-      (config.catalogueMode || product.isSample !== false ? '' : '<p class="stock ' + (product.inStock ? 'stock--in">In stock' : 'stock--out">Sold out') + '</p>') +
+      (sample ? '<p class="notice notice--warn">' + (config.catalogueMode ? "Sample listing. Price and availability are not final." : "Sample listing. Not available to order.") + '</p>' : U.priceHtml(product, true)) +
+      (sample ? '' : '<p class="stock ' + (product.inStock ? 'stock--in">In stock' : 'stock--out">Sold out') + '</p>') +
       (product.description ? '<p class="product-lead">' + esc(product.description) + '</p>' : '') +
       specsHtml() +
       buyHtml() +
@@ -210,7 +213,7 @@
   const relatedGrid = doc.getElementById("relatedGrid");
   if (relatedSection && relatedGrid) {
     const related = S.products.filter(function (p) {
-      return p.id !== product.id && (config.catalogueMode || (p.isActive === true && p.inStock));
+      return p.id !== product.id && U.isProductVisible(p) && (config.catalogueMode || p.inStock);
     }).sort(function (a, b) {
       const sameA = a.category === product.category ? 0 : 1;
       const sameB = b.category === product.category ? 0 : 1;

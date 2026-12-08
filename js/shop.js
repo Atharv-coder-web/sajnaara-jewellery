@@ -33,9 +33,10 @@
   for (const key in els) { if (!els[key]) { return; } }
 
   const wishOn = U.wishlistEnabled();
+  const samplePreview = config.catalogueMode && !S.catalogueIsRemote;
   const categoryIds = config.categories.map(function (c) { return c.id; });
   const availableSortOptions = config.shop.sortOptions.filter(function (o) {
-    return !config.catalogueMode || (o.value !== "price-asc" && o.value !== "price-desc");
+    return !samplePreview || (o.value !== "price-asc" && o.value !== "price-desc");
   });
   const sortValues = availableSortOptions.map(function (o) { return o.value; });
   const state = { q: "", category: "", sort: config.shop.defaultSort, min: "", max: "", stock: false, saved: false };
@@ -55,7 +56,7 @@
     if (q) { state.q = q.trim(); }
     if (category && categoryIds.indexOf(category) !== -1) { state.category = category; }
     if (sort && sortValues.indexOf(sort) !== -1) { state.sort = sort; }
-    if (!config.catalogueMode) {
+    if (!samplePreview) {
       state.min = parsePrice(U.getParam("min"));
       state.max = parsePrice(U.getParam("max"));
       state.stock = U.getParam("stock") === "1";
@@ -123,7 +124,7 @@
   }
 
   function setPricePlaceholders() {
-    if (config.catalogueMode) { return; }
+    if (samplePreview) { return; }
     const prices = S.products.map(function (p) { return p.price; });
     if (!prices.length) { return; }
     els.min.placeholder = String(Math.floor(Math.min.apply(null, prices)));
@@ -161,7 +162,7 @@
     let high = state.max === "" ? Infinity : state.max;
     if (low > high) { const swap = low; low = high; high = swap; }
     return S.products.filter(function (p) {
-      if (!config.catalogueMode && p.isActive !== true) { return false; }
+      if (!U.isProductVisible(p)) { return false; }
       if (state.category && p.category !== state.category) { return false; }
       if (state.saved && !S.wishlist.has(p.id)) { return false; }
       if (state.stock && !p.inStock) { return false; }
@@ -179,7 +180,8 @@
     if (state.saved) { title = "Saved items"; intro = "Pieces you have saved on this device."; }
     else if (category) { title = category.name; intro = category.description || intro; }
     else if (state.q) { title = "Search results"; intro = 'Pieces that match "' + state.q + '".'; }
-    if (config.catalogueMode) { intro = "Sample catalogue preview. These listings are not available to order."; }
+    if (samplePreview) { intro = "Sample catalogue preview. These listings are not available to order."; }
+    else if (config.catalogueMode) { intro = "Browse the current catalogue. Prices and stock are shown; online ordering is not enabled."; }
     els.title.textContent = title;
     els.intro.textContent = intro;
     els.crumb.textContent = title;
@@ -255,7 +257,7 @@
   /* ---------- Start ---------- */
 
   readUrl();
-  if (config.catalogueMode) {
+  if (samplePreview) {
     // Price and stock filters are based on sample data until the real catalogue is added.
     els.panel.hidden = true;
     els.toggle.hidden = true;

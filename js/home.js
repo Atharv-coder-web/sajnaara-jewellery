@@ -18,7 +18,7 @@
     if (!grid) { return; }
     const counts = {};
     S.products.forEach(function (p) {
-      if (config.catalogueMode || p.isActive === true) {
+      if (U.isProductVisible(p)) {
         counts[p.category] = (counts[p.category] || 0) + 1;
       }
     });
@@ -39,11 +39,11 @@
     const limit = Math.max(1, Number(config.home.featuredCount) || 8);
     function newestFirst(a, b) { return (b.dateAdded || "").localeCompare(a.dateAdded || "") || a.order - b.order; }
     const featured = S.products.filter(function (p) {
-      return p.featured && p.inStock && (config.catalogueMode || p.isActive === true);
+      return p.featured && p.inStock && U.isProductVisible(p);
     }).sort(newestFirst);
     if (featured.length >= limit) { return featured.slice(0, limit); }
     const others = S.products.filter(function (p) {
-      return !p.featured && p.inStock && (config.catalogueMode || p.isActive === true);
+      return !p.featured && p.inStock && U.isProductVisible(p);
     }).sort(newestFirst);
     return featured.concat(others).slice(0, limit);
   }

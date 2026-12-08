@@ -18,13 +18,15 @@
 
     <section id="setupNotice" class="admin-notice" hidden>
       <h1>One-time setup required</h1>
-      <p>Connect your Supabase project and run the database setup SQL before using the product manager. Follow <a href="docs/product-admin-setup.md">the setup guide</a>.</p>
+      <p id="setupMessage">Connect your Supabase project and run the database setup SQL before using the product manager.</p>
+      <p>Follow <a href="docs/product-admin-setup.md">the setup guide</a> for project connection, database, storage and administrator access.</p>
     </section>
 
     <section id="loginPanel" class="admin-panel admin-login">
       <p class="admin-kicker">PRIVATE ACCESS</p>
       <h1>Welcome back</h1>
       <p class="admin-muted">Sign in to manage the Kangnaara product catalogue.</p>
+      <p class="admin-muted">Having a first-time setup or access issue? Read the <a href="docs/product-admin-setup.md">Supabase setup and troubleshooting guide</a>.</p>
       <form id="loginForm">
         <label for="email">Email address</label>
         <input id="email" type="email" autocomplete="username" required>
@@ -63,9 +65,9 @@
     <dialog id="productDialog" class="product-dialog">
       <form id="productForm" method="dialog">
         <div class="dialog-heading"><div><p class="admin-kicker">PRODUCT DETAILS</p><h2 id="formHeading">Add product</h2></div><button type="button" id="closeDialogBtn" class="close-button" aria-label="Close">×</button></div>
-        <input type="hidden" id="productId">
         <div class="form-grid">
           <div class="form-field full"><label for="productName">Product name *</label><input id="productName" maxlength="120" required></div>
+          <div class="form-field"><label for="productId">Product ID *</label><input id="productId" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" required><small>Generated from the SKU for new products. IDs cannot be changed after creation.</small></div>
           <div class="form-field"><label for="productSku">SKU / product code *</label><input id="productSku" maxlength="60" required></div>
           <div class="form-field"><label for="productCategory">Category *</label><select id="productCategory" required><option value="">Choose category</option><option value="earrings">Earrings</option><option value="bangles">Bangles</option><option value="bracelets">Bracelets</option><option value="rings">Rings</option><option value="hair-accessories">Hair accessories</option></select></div>
           <div class="form-field"><label for="productPrice">Selling price (₹) *</label><input id="productPrice" type="number" min="1" step="1" required></div>

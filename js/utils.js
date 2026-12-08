@@ -85,6 +85,11 @@
       product.isOrderable === true &&
       product.inStock === true;
   }
+  function isProductVisible(product) {
+    if (!product) { return false; }
+    if (S.catalogueIsRemote) { return product.isActive === true && product.isSample === false; }
+    return !!config.catalogueMode || product.isActive === true;
+  }
   function getCategory(id) { return categoryIndex[id] || null; }
   function categoryName(id) { const c = getCategory(id); return c ? c.name : ""; }
   function discountPercent(p) { return p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0; }
@@ -310,13 +315,13 @@
     const url = productUrl(p.id);
     const fallback = placeholderImage(p.category, p.tone);
     const src = p.images.length ? p.images[0] : fallback;
-    const demo = !!config.catalogueMode;
+    const demo = !!config.catalogueMode && !S.catalogueIsRemote;
     const sample = p.isSample !== false;
-    const orderable = !demo && isProductOrderable(p);
+    const orderable = !config.catalogueMode && isProductOrderable(p);
     const badge = demo || sample
       ? { label: "Sample", cls: "badge--sample" }
       : (p.inStock ? (p.badge ? { label: p.badge, cls: "" } : (!p.isOrderable ? { label: "Unavailable", cls: "" } : badgeFor(p))) : badgeFor(p));
-    const addButton = demo
+    const addButton = config.catalogueMode
       ? '<span class="sample-status">Preview only</span>'
       : (orderable
         ? '<button class="btn btn-primary btn-small" type="button" data-add-to-cart="' + esc(p.id) + '">Add to cart</button>'
@@ -365,7 +370,7 @@
     esc: esc, escapeHtml: esc, formatPrice: formatPrice,
     getParam: getParam, buildUrl: buildUrl, productUrl: productUrl, shopUrl: shopUrl,
     siteBaseUrl: siteBaseUrl, absoluteUrl: absoluteUrl, currentPage: currentPage,
-    getProduct: getProduct, isProductOrderable: isProductOrderable,
+    getProduct: getProduct, isProductOrderable: isProductOrderable, isProductVisible: isProductVisible,
     getCategory: getCategory, categoryName: categoryName,
     discountPercent: discountPercent, badgeFor: badgeFor,
     normalise: normalise, debounce: debounce, plural: plural, storage: storage, icons: icons,
