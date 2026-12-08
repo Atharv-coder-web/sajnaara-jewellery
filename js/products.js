@@ -56,6 +56,11 @@
                   label: Sold out first, then this badge, then "Sale"
                   (automatic when originalPrice is higher than price).
    inStock        true or false.
+   isSample       false only after the listing has been explicitly verified
+                  as a real product. Missing values remain samples.
+   isActive       true to publish the listing; false archives it.
+   isOrderable    true to permit cart and order use; requires an active,
+                  verified, in-stock product.
    featured       true to appear under "Bestsellers and new arrivals" on
                   the homepage. The homepage shows up to 8.
    dateAdded      "YYYY-MM-DD". Used for the "Newest first" sorting.
@@ -67,7 +72,7 @@
   const TONES = ["champagne", "gold", "rose", "antique", "pearl"];
 
   /* ===============================================================
-     YOUR PRODUCTS (sample data)
+     YOUR PRODUCTS (sample data; orderability defaults are deny-by-default)
      =============================================================== */
   const items = [
 
@@ -551,6 +556,9 @@
       tone: TONES.indexOf(tone) === -1 ? "champagne" : tone,
       badge: text(raw.badge),
       inStock: raw.inStock !== false,
+      isSample: raw.isSample !== false,
+      isActive: raw.isActive === true,
+      isOrderable: raw.isOrderable === true,
       featured: raw.featured === true,
       dateAdded: date && !isNaN(Date.parse(date)) ? date : "",
       order: products.length

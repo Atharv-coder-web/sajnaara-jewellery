@@ -21,11 +21,26 @@ create table if not exists public.products (
   tags text[] not null default '{}',
   images text[] not null default '{}',
   in_stock boolean not null default true,
+  is_sample boolean not null default true,
+  is_active boolean not null default false,
+  is_orderable boolean not null default false,
   featured boolean not null default false,
   date_added date not null default current_date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Existing rows become non-orderable samples until an admin explicitly verifies them.
+alter table public.products add column if not exists is_sample boolean not null default true;
+alter table public.products add column if not exists is_active boolean not null default false;
+alter table public.products add column if not exists is_orderable boolean not null default false;
+
+-- Any pre-existing contradictory status is made non-orderable before the constraint is added.
+update public.products set is_orderable = false where is_orderable and not in_stock;
+
+alter table public.products drop constraint if exists products_orderable_status_check;
+alter table public.products add constraint products_orderable_status_check
+  check (not is_orderable or (is_active and not is_sample and in_stock));
 
 alter table public.admin_users enable row level security;
 alter table public.products enable row level security;

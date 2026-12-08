@@ -24,7 +24,7 @@
 
   /* ---------- Piece not found ---------- */
 
-  if (!product) {
+  if (!product || (!config.catalogueMode && product.isActive !== true)) {
     const catalogueUnavailable = S.catalogueStatus === "unavailable";
     const catalogueEmpty = S.catalogueStatus === "empty";
     const unavailableTitle = catalogueUnavailable ? "Catalogue unavailable" : catalogueEmpty ? "No products available" : "Piece not found";
@@ -85,9 +85,15 @@
     if (config.catalogueMode) {
       return '<div class="notice notice--warn" style="margin-top:1.25rem">This is a sample listing and is not available to order.</div>';
     }
+    if (product.isSample !== false) {
+      return '<div class="notice notice--warn" style="margin-top:1.25rem">This is a sample listing and is not available to order.</div>';
+    }
     if (!product.inStock) {
       return '<div class="notice" style="margin-top:1.25rem">This piece is sold out right now. Message us to ask when it will be back.</div>' +
         '<button class="btn btn-whatsapp btn-block" type="button" id="askBtn" style="margin-top:.85rem">' + U.icons.whatsapp + 'Ask about this piece</button>';
+    }
+    if (!U.isProductOrderable(product)) {
+      return '<div class="notice" style="margin-top:1.25rem">This piece is not currently available to order.</div>';
     }
     return '<div class="buy-row">' +
         '<div class="qty" role="group" aria-label="Quantity">' +
@@ -98,6 +104,7 @@
         '<button class="btn btn-primary" type="button" id="addBtn">Add to cart</button>' +
       '</div>' +
       '<button class="btn btn-whatsapp btn-block" type="button" id="orderBtn">' + U.icons.whatsapp + 'Order on WhatsApp</button>' +
+      '<p class="notice" id="orderStatus" role="status" hidden></p>' +
       (U.wishlistEnabled()
         ? '<button class="btn btn-outline btn-block" type="button" data-wish-toggle="' + esc(product.id) + '" aria-pressed="false">' + U.icons.heart + '<span class="wish-text">Save for later</span></button>'
         : '') +
@@ -108,8 +115,8 @@
     '<div class="product-info">' +
       '<p class="product-cat">' + (category ? '<a href="' + esc(U.shopUrl({ category: category.id })) + '">' + esc(category.name) + '</a>' : esc(categoryLabel)) + '</p>' +
       '<h1 class="product-title">' + esc(product.name) + '</h1>' +
-      (config.catalogueMode ? '<p class="notice notice--warn">Sample listing. Price and availability are not final.</p>' : U.priceHtml(product, true)) +
-      (config.catalogueMode ? '' : '<p class="stock ' + (product.inStock ? 'stock--in">In stock' : 'stock--out">Sold out') + '</p>') +
+      (config.catalogueMode || product.isSample !== false ? '<p class="notice notice--warn">' + (config.catalogueMode ? "Sample listing. Price and availability are not final." : "Sample listing. Not available to order.") + '</p>' : U.priceHtml(product, true)) +
+      (config.catalogueMode || product.isSample !== false ? '' : '<p class="stock ' + (product.inStock ? 'stock--in">In stock' : 'stock--out">Sold out') + '</p>') +
       (product.description ? '<p class="product-lead">' + esc(product.description) + '</p>' : '') +
       specsHtml() +
       buyHtml() +
@@ -134,7 +141,7 @@
   const ask = doc.getElementById("askBtn");
   if (ask) { ask.addEventListener("click", function () { S.whatsapp.openChat(S.whatsapp.buildProductEnquiry(product)); }); }
 
-  if (product.inStock && !config.catalogueMode) {
+  if (U.isProductOrderable(product) && !config.catalogueMode) {
     const minus = doc.getElementById("qtyMinus");
     const plus = doc.getElementById("qtyPlus");
     const value = doc.getElementById("qtyValue");
@@ -163,8 +170,31 @@
       }
     });
 
-    orderBtn.addEventListener("click", function () {
-      S.whatsapp.openChat(S.whatsapp.buildProductOrderMessage(product, qty));
+    orderBtn.addEventListener("click", async function () {
+      orderBtn.disabled = true;
+      const status = doc.getElementById("orderStatus");
+      status.hidden = true;
+      try {
+        const message = await S.whatsapp.prepareOrderMessage([{ id: product.id, qty: qty, price: product.price }], {});
+        if (!S.whatsapp.openChat(message)) { return; }
+        const url = S.whatsapp.chatUrl(message);
+        status.textContent = "WhatsApp should now be open with your order written out. Press Send there to place it. If nothing opened, ";
+        const retry = doc.createElement("a");
+        retry.className = "link";
+        retry.id = "orderRetryLink";
+        retry.href = url;
+        retry.target = "_blank";
+        retry.rel = "noopener noreferrer";
+        retry.textContent = "tap here to open WhatsApp";
+        status.appendChild(retry);
+        status.appendChild(doc.createTextNode("."));
+        status.hidden = false;
+      } catch (error) {
+        status.textContent = error.message || "Could not verify product availability. Please try again.";
+        status.hidden = false;
+      } finally {
+        orderBtn.disabled = false;
+      }
     });
 
     doc.addEventListener("sajnaara:cart-changed", drawQty);
@@ -179,7 +209,9 @@
   const relatedSection = doc.getElementById("relatedSection");
   const relatedGrid = doc.getElementById("relatedGrid");
   if (relatedSection && relatedGrid) {
-    const related = S.products.filter(function (p) { return p.id !== product.id && (config.catalogueMode || p.inStock); }).sort(function (a, b) {
+    const related = S.products.filter(function (p) {
+      return p.id !== product.id && (config.catalogueMode || (p.isActive === true && p.inStock));
+    }).sort(function (a, b) {
       const sameA = a.category === product.category ? 0 : 1;
       const sameB = b.category === product.category ? 0 : 1;
       return sameA - sameB || (b.dateAdded || "").localeCompare(a.dateAdded || "") || a.order - b.order;

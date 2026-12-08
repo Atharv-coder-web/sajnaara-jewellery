@@ -161,6 +161,7 @@
     let high = state.max === "" ? Infinity : state.max;
     if (low > high) { const swap = low; low = high; high = swap; }
     return S.products.filter(function (p) {
+      if (!config.catalogueMode && p.isActive !== true) { return false; }
       if (state.category && p.category !== state.category) { return false; }
       if (state.saved && !S.wishlist.has(p.id)) { return false; }
       if (state.stock && !p.inStock) { return false; }

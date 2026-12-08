@@ -29,6 +29,7 @@ not update. For a closer match to the live site, run
 The site currently runs with `catalogueMode: true` in `js/config.js`. This labels listings as samples and disables adding products to the cart or placing orders. It also asks search engines not to index the demo pages.
 
 Keep this on until every sample entry in `js/products.js` has been replaced with your real product names, descriptions, prices, stock status and photo paths. Then set `catalogueMode: false` in `js/config.js`.
+Each product also needs to be explicitly verified as real, active and orderable. Sample, archived, out-of-stock or otherwise invalid products cannot be added to the cart or included in an order message; the preview setting blocks all orders independently.
 
 ## 3. Switch on WhatsApp ordering (do this first)
 

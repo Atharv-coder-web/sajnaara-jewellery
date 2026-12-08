@@ -21,12 +21,13 @@
       details:String(row.details||""), material:String(row.material||""), colour:String(row.colour||""),
       size:String(row.size||""), tags:Array.isArray(row.tags)?row.tags:[],
       images:Array.isArray(row.images)?row.images:[], tone:"champagne", badge:"",
+      isSample:row.is_sample!==false, isActive:row.is_active===true,
+      isOrderable:row.is_orderable===true,
       inStock:row.in_stock!==false, featured:row.featured===true,
       dateAdded:String(row.date_added||""), order:index
     });
   }
-  S.productsReady=(async function(){
-    if(!hasSupabaseConfig) return S.products||[];
+  async function fetchProducts(){
     if(!cfg.supabaseUrl||!cfg.supabaseAnonKey){
       throw new Error("Catalogue service is not fully configured.");
     }
@@ -42,7 +43,19 @@
     S.catalogueIsRemote=true;
     setStatus(products.length?"ready":"empty");
     return S.products;
-  })().catch(function(error){
+  }
+  S.refreshProducts=async function(){
+    if(!hasSupabaseConfig) return S.products||[];
+    try {
+      return await fetchProducts();
+    } catch(error) {
+      S.products=Object.freeze([]);
+      S.catalogueIsRemote=false;
+      setStatus("unavailable");
+      throw error;
+    }
+  };
+  S.productsReady=(hasSupabaseConfig ? S.refreshProducts() : Promise.resolve(S.products||[])).catch(function(error){
     if(global.console) console.error("[Kangnaara catalogue]",error);
     S.products=Object.freeze([]);
     S.catalogueIsRemote=false;

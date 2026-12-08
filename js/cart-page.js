@@ -106,7 +106,7 @@
 
   /* ---------- Send the order ---------- */
 
-  form.addEventListener("submit", function (e) {
+  form.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (config.catalogueMode) {
       const status = $("sendStatus");
@@ -122,26 +122,35 @@
 
     if (!S.whatsapp.isConfigured()) { S.whatsapp.notConfigured(); updateWarning(); return; }
 
-    if (fields.remember.checked) {
-      U.storage.setJSON(REMEMBER_KEY, { name: v.name, phone: v.phone, address: v.address, city: v.city, pincode: v.pincode });
-    } else {
-      U.storage.remove(REMEMBER_KEY);
-    }
-
-    const message = S.whatsapp.buildOrderMessage(lines, v);
-    S.whatsapp.openUrl(S.whatsapp.chatUrl(message));
-
     const status = $("sendStatus");
-    status.textContent = "WhatsApp should now be open with your order written out. Press Send there to place it. If nothing opened, ";
-    const again = doc.createElement("a");
-    again.className = "link";
-    again.href = S.whatsapp.chatUrl(message);
-    again.target = "_blank";
-    again.rel = "noopener noreferrer";
-    again.textContent = "tap here to open WhatsApp";
-    status.appendChild(again);
-    status.appendChild(doc.createTextNode(". Your cart stays saved until you clear it."));
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    status.textContent = "Checking product availability…";
     status.hidden = false;
+    try {
+      const message = await S.whatsapp.prepareOrderMessage(lines, v);
+      const url = S.whatsapp.chatUrl(message);
+      S.whatsapp.openUrl(url);
+      if (fields.remember.checked) {
+        U.storage.setJSON(REMEMBER_KEY, { name: v.name, phone: v.phone, address: v.address, city: v.city, pincode: v.pincode });
+      } else {
+        U.storage.remove(REMEMBER_KEY);
+      }
+      status.textContent = "WhatsApp should now be open with your order written out. Press Send there to place it. If nothing opened, ";
+      const again = doc.createElement("a");
+      again.className = "link";
+      again.href = url;
+      again.target = "_blank";
+      again.rel = "noopener noreferrer";
+      again.textContent = "tap here to open WhatsApp";
+      status.appendChild(again);
+      status.appendChild(doc.createTextNode(". Your cart stays saved until you clear it."));
+    } catch (error) {
+      status.textContent = error.message || "Could not verify product availability. Please try again.";
+    } finally {
+      submit.disabled = false;
+      status.hidden = false;
+    }
   });
 
   /* ---------- Clear cart ---------- */

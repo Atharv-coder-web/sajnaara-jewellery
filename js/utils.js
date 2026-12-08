@@ -75,6 +75,16 @@
     }
     return null;
   }
+  function isProductOrderable(product) {
+    return !!product &&
+      typeof product.id === "string" && product.id.trim() !== "" &&
+      typeof product.name === "string" && product.name.trim() !== "" &&
+      Number.isFinite(Number(product.price)) && Number(product.price) > 0 &&
+      product.isSample === false &&
+      product.isActive === true &&
+      product.isOrderable === true &&
+      product.inStock === true;
+  }
   function getCategory(id) { return categoryIndex[id] || null; }
   function categoryName(id) { const c = getCategory(id); return c ? c.name : ""; }
   function discountPercent(p) { return p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0; }
@@ -301,12 +311,16 @@
     const fallback = placeholderImage(p.category, p.tone);
     const src = p.images.length ? p.images[0] : fallback;
     const demo = !!config.catalogueMode;
-    const badge = demo ? { label: "Sample", cls: "badge--sample" } : badgeFor(p);
+    const sample = p.isSample !== false;
+    const orderable = !demo && isProductOrderable(p);
+    const badge = demo || sample
+      ? { label: "Sample", cls: "badge--sample" }
+      : (p.inStock ? (p.badge ? { label: p.badge, cls: "" } : (!p.isOrderable ? { label: "Unavailable", cls: "" } : badgeFor(p))) : badgeFor(p));
     const addButton = demo
       ? '<span class="sample-status">Preview only</span>'
-      : (p.inStock
+      : (orderable
         ? '<button class="btn btn-primary btn-small" type="button" data-add-to-cart="' + esc(p.id) + '">Add to cart</button>'
-        : '<button class="btn btn-outline btn-small" type="button" disabled>Sold out</button>');
+        : '<span class="sample-status">' + (sample ? "Sample listing" : p.inStock ? "Not available to order" : "Sold out") + '</span>');
     return '<article class="product-card' + (!demo && !p.inStock ? ' is-soldout' : '') + '" data-product-id="' + esc(p.id) + '">' +
       '<a class="product-card-media" href="' + esc(url) + '" tabindex="-1" aria-hidden="true">' +
         imgHtml(src, "", fallback, { lazy: true }) +
@@ -317,7 +331,7 @@
         '<p class="product-card-cat">' + esc(categoryName(p.category) || p.category) + '</p>' +
         '<h3 class="product-card-title"><a href="' + esc(url) + '">' + esc(p.name) + '</a></h3>' +
         (p.description ? '<p class="product-card-desc">' + esc(p.description) + '</p>' : '') +
-        '<div class="product-card-foot">' + (demo ? '<p class="price"><span class="price-now">Preview only</span></p>' : priceHtml(p)) + addButton + '</div>' +
+        '<div class="product-card-foot">' + (demo || sample ? '<p class="price"><span class="price-now">' + (demo ? "Preview only" : "Sample listing") + '</span></p>' : priceHtml(p)) + addButton + '</div>' +
       '</div>' +
     '</article>';
   }
@@ -351,7 +365,8 @@
     esc: esc, escapeHtml: esc, formatPrice: formatPrice,
     getParam: getParam, buildUrl: buildUrl, productUrl: productUrl, shopUrl: shopUrl,
     siteBaseUrl: siteBaseUrl, absoluteUrl: absoluteUrl, currentPage: currentPage,
-    getProduct: getProduct, getCategory: getCategory, categoryName: categoryName,
+    getProduct: getProduct, isProductOrderable: isProductOrderable,
+    getCategory: getCategory, categoryName: categoryName,
     discountPercent: discountPercent, badgeFor: badgeFor,
     normalise: normalise, debounce: debounce, plural: plural, storage: storage, icons: icons,
     placeholderImage: placeholderImage, imgHtml: imgHtml,

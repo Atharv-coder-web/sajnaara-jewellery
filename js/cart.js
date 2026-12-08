@@ -44,7 +44,11 @@
       const qty = Math.floor(Number(entry && entry.qty));
       const product = U.getProduct(id);
       if (!product) { dirty = true; return; }
-      if (!product.inStock) { removedNames.push(product.name); dirty = true; return; }
+      if (config.catalogueMode || !U.isProductOrderable(product)) {
+        removedNames.push(product.name);
+        dirty = true;
+        return;
+      }
       if (!isFinite(qty) || qty < 1) { dirty = true; return; }
       if (!merged[id]) { merged[id] = 0; order.push(id); }
       merged[id] = Math.min(MAX_QTY, merged[id] + qty);
@@ -97,7 +101,7 @@
     const product = U.getProduct(id);
     if (!product) { return fail("Sorry, that piece could not be found."); }
     if (config.catalogueMode) { return fail("This is a sample catalogue. Orders are not enabled yet."); }
-    if (!product.inStock) { return fail(product.name + " is sold out right now."); }
+    if (!U.isProductOrderable(product)) { return fail(product.name + " is not available to order."); }
     const current = qtyOf(id);
     if (current >= MAX_QTY) { return fail("You already have the maximum of " + MAX_QTY + " of " + product.name + " in your cart."); }
     const next = Math.min(MAX_QTY, current + qty);
@@ -109,10 +113,15 @@
 
   function setQty(id, qty) {
     id = String(id || "");
-    if (!U.getProduct(id)) { return; }
+    const product = U.getProduct(id);
+    if (!product) { return; }
     qty = Math.floor(Number(qty));
     if (!isFinite(qty)) { return; }
     qty = Math.max(0, Math.min(MAX_QTY, qty));
+    if (qty > 0 && (config.catalogueMode || !U.isProductOrderable(product))) {
+      fail(config.catalogueMode ? "This is a sample catalogue. Orders are not enabled yet." : product.name + " is not available to order.");
+      return;
+    }
     if (qty === qtyOf(id)) { return; }
     writeQty(id, qty);
     cartChanged();

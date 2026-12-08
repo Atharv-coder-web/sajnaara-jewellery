@@ -25,7 +25,7 @@ insert into public.admin_users (user_id)
 values ('PASTE-AUTH-USER-UUID-HERE');
 ```
 
-Only UUIDs explicitly added to `admin_users` can create, edit or delete products and upload images. Public visitors can only read the product catalogue and public product images.
+Only UUIDs explicitly added to `admin_users` can create, edit or delete products and upload images. Public visitors can only read the product catalogue and public product images. The product table also enforces that an orderable product must be active and not marked as a sample.
 
 ## 3. Connect the public storefront
 
@@ -37,7 +37,9 @@ After the website is deployed, visit `/admin.html`, sign in with the email user 
 
 ## 5. Product fields
 
-The dashboard stores the SKU, product name, category, selling price, optional MRP, description, full details, material, colour, size, search tags, images, stock status and homepage-featured status.
+The dashboard stores the SKU, product name, category, selling price, optional MRP, description, full details, material, colour, size, search tags, images, stock status, homepage-featured status and orderability status.
+
+Products are non-orderable by default. Existing rows are treated as samples when the new status columns are added. To make an item eligible to order, explicitly verify it as a real product, mark it active, and mark it orderable in the admin form. It must also have a valid product name and price and be in stock. Mark an item inactive to archive it; mark it not orderable to prevent checkout without removing its listing. The website's global catalogue preview setting independently blocks every purchase.
 
 ## Security notes
 

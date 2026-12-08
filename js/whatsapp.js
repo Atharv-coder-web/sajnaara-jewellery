@@ -64,11 +64,30 @@
 
   /* ---------- Message builders ---------- */
 
-  function buildOrderMessage(lines, customer) {
+  function formatOrderMessage(lines, customer) {
+    if (config.catalogueMode) { throw new Error("Ordering is not enabled while the catalogue preview is active."); }
+    if (!Array.isArray(lines) || !lines.length) { throw new Error("There are no products to order."); }
+    const maxQuantity = S.cart ? S.cart.maxQuantity : Math.max(1, Number(config.cart.maxQuantity) || 10);
+    const orderLines = lines.map(function (line) {
+      const id = line && (line.id || (line.product && line.product.id));
+      const product = id ? U.getProduct(String(id)) : null;
+      const qty = Number(line && line.qty);
+      if (!product || !U.isProductOrderable(product)) {
+        throw new Error("A product in this order is unavailable, archived, a sample, or not verified for ordering.");
+      }
+      if (!Number.isInteger(qty) || qty < 1 || qty > maxQuantity) {
+        throw new Error("A product in this order has an invalid quantity.");
+      }
+      const expectedPrice = line.price === undefined && line.product ? line.product.price : line.price;
+      if (expectedPrice !== undefined && Number(expectedPrice) !== product.price) {
+        throw new Error("A product's price has changed. Refresh the page and review the cart before ordering.");
+      }
+      return { id: product.id, product: product, qty: qty, lineTotal: product.price * qty };
+    });
     customer = customer || {};
     function compose(withLinks) {
-      const total = lines.reduce(function (sum, l) { return sum + l.lineTotal; }, 0);
-      const itemText = lines.map(function (l, i) {
+      const total = orderLines.reduce(function (sum, l) { return sum + l.lineTotal; }, 0);
+      const itemText = orderLines.map(function (l, i) {
         const p = l.product;
         let t = (i + 1) + ". " + p.name + "\n   Qty: " + l.qty + " x " + U.formatPrice(p.price) + " = " + U.formatPrice(l.lineTotal);
         if (withLinks) { t += "\n   " + U.absoluteUrl(U.productUrl(p.id)); }
@@ -93,8 +112,18 @@
     return message;
   }
 
+  async function prepareOrderMessage(lines, customer) {
+    if (config.catalogueMode) { throw new Error("Ordering is not enabled while the catalogue preview is active."); }
+    if (typeof S.refreshProducts === "function") { await S.refreshProducts(); }
+    return formatOrderMessage(lines, customer);
+  }
+
+  function buildOrderMessage(lines, customer) {
+    return prepareOrderMessage(lines, customer);
+  }
+
   function buildProductOrderMessage(product, qty) {
-    return buildOrderMessage([{ product: product, qty: qty, lineTotal: product.price * qty }], {});
+    return prepareOrderMessage([{ id: product && product.id, qty: qty }], {});
   }
 
   function buildProductEnquiry(product) {
@@ -180,6 +209,7 @@
     isConfigured: isConfigured, chatUrl: chatUrl, openChat: openChat, openUrl: openUrl, notConfigured: notConfigured,
     bindLinks: bindLinks,
     buildOrderMessage: buildOrderMessage, buildProductOrderMessage: buildProductOrderMessage,
+    prepareOrderMessage: prepareOrderMessage,
     buildProductEnquiry: buildProductEnquiry, buildEnquiryMessage: buildEnquiryMessage
   });
 

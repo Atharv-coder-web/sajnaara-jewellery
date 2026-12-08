@@ -45,7 +45,8 @@
     products=data||[]; $("productCount").textContent=products.length;
     $("productList").innerHTML=products.length?products.map(p=>{
       const img=p.images&&p.images[0]||"";
-      return '<article class="admin-product"><img src="'+escapeAttr(img||"assets/icons/favicon.svg")+'" alt="" loading="lazy"><div><h3>'+escapeHtml(p.name)+'</h3><p>SKU: '+escapeHtml(p.sku)+' · '+escapeHtml(p.category)+' · ₹'+Number(p.price).toLocaleString("en-IN")+'</p><p>'+(p.in_stock?"In stock":"Out of stock")+(p.featured?" · Homepage featured":"")+'</p></div><div class="admin-product-actions"><button class="button button-quiet" data-edit="'+escapeAttr(p.id)+'">Edit</button><button class="button button-quiet" data-delete="'+escapeAttr(p.id)+'">Delete</button></div></article>';
+      const state=p.is_sample!==false?"Sample":(p.is_active?"Active":"Archived")+(p.is_orderable?" · Orderable":" · Not orderable");
+      return '<article class="admin-product"><img src="'+escapeAttr(img||"assets/icons/favicon.svg")+'" alt="" loading="lazy"><div><h3>'+escapeHtml(p.name)+'</h3><p>SKU: '+escapeHtml(p.sku)+' · '+escapeHtml(p.category)+' · ₹'+Number(p.price).toLocaleString("en-IN")+'</p><p>'+(p.in_stock?"In stock":"Out of stock")+(p.featured?" · Homepage featured":"")+' · '+escapeHtml(state)+'</p></div><div class="admin-product-actions"><button class="button button-quiet" data-edit="'+escapeAttr(p.id)+'">Edit</button><button class="button button-quiet" data-delete="'+escapeAttr(p.id)+'">Delete</button></div></article>';
     }).join(""):'<div class="admin-notice"><h2>No products yet</h2><p>Add your first product. It will be saved in your catalogue database.</p></div>';
     message("dashboardMessage","");
   }
@@ -69,6 +70,9 @@
     $("productTags").value=p?(p.tags||[]).join(", "):"";
     $("productStock").checked=p?p.in_stock!==false:true;
     $("productFeatured").checked=p?!!p.featured:false;
+    $("productVerified").checked=p?p.is_sample===false:false;
+    $("productActive").checked=p?!!p.is_active:false;
+    $("productOrderable").checked=p?!!p.is_orderable:false;
     $("productImages").value=""; message("formMessage",""); preview(); dialog.showModal();
   }
   async function uploadImages(id){
@@ -93,8 +97,13 @@
       const sku=value("productSku");
       const id=value("productId")||slug(sku);
       if(!id) throw new Error("Enter a valid SKU / product code.");
+      const verified=$("productVerified").checked;
+      const active=$("productActive").checked;
+      const orderable=$("productOrderable").checked;
+      if(orderable&&(!verified||!active)) throw new Error("Verify the real product and make it active before marking it orderable.");
+      if(orderable&&!$("productStock").checked) throw new Error("A product must be in stock before it can be marked orderable.");
       const images=await uploadImages(id);
-      const payload={id,sku,name:value("productName"),category:value("productCategory"),price:Number(value("productPrice")),original_price:Number(value("productMrp"))||0,description:value("productDescription"),details:value("productDetails"),material:value("productMaterial"),colour:value("productColour"),size:value("productSize"),tags:value("productTags").split(",").map(x=>x.trim()).filter(Boolean),images,in_stock:$("productStock").checked,featured:$("productFeatured").checked,date_added:new Date().toISOString().slice(0,10),updated_at:new Date().toISOString()};
+      const payload={id,sku,name:value("productName"),category:value("productCategory"),price:Number(value("productPrice")),original_price:Number(value("productMrp"))||0,description:value("productDescription"),details:value("productDetails"),material:value("productMaterial"),colour:value("productColour"),size:value("productSize"),tags:value("productTags").split(",").map(x=>x.trim()).filter(Boolean),images,in_stock:$("productStock").checked,is_sample:!verified,is_active:active,is_orderable:orderable,featured:$("productFeatured").checked,date_added:new Date().toISOString().slice(0,10),updated_at:new Date().toISOString()};
       if(payload.original_price<=payload.price) payload.original_price=0;
       const {error}=await client.from("products").upsert(payload,{onConflict:"id"});
       if(error) throw error;
