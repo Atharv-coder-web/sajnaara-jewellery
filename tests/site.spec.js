@@ -129,6 +129,73 @@ test.describe("page loading", () => {
   }
 });
 
+test("header reservation matches mounted layout across breakpoints", async ({ page }) => {
+  await page.route("https://fonts.googleapis.com/**", route => route.abort());
+  await page.route("**/js/components.js", async route => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  let maxLayoutShift = 0;
+  await page.addInitScript(() => {
+    window.__layoutShifts = [];
+    new PerformanceObserver(list => {
+      list.getEntries().forEach(entry => {
+        if (!entry.hadRecentInput) window.__layoutShifts.push(entry.value);
+      });
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+
+  for (const width of [390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/index.html", { waitUntil: "commit" });
+    await page.waitForFunction(() => {
+      const header = document.querySelector("#site-header");
+      const styles = document.querySelector('link[href="css/responsive.css"]');
+      return header && header.childElementCount === 0 &&
+        getComputedStyle(header).display === "block" && styles && styles.sheet;
+    });
+    const reservedHeight = await page.locator("#site-header").evaluate(element => element.getBoundingClientRect().height);
+
+    await expect(page.locator("#site-header .site-header")).toBeVisible();
+    const mountedHeight = await page.locator("#site-header").evaluate(element =>
+      Array.from(element.children).reduce((total, child) => total + child.getBoundingClientRect().height, 0)
+    );
+    expect(Math.abs(mountedHeight - reservedHeight), `header sizing at ${width}px`).toBeLessThan(1);
+    maxLayoutShift = Math.max(maxLayoutShift, await page.evaluate(() =>
+      window.__layoutShifts.reduce((total, value) => total + value, 0)
+    ));
+  }
+
+  expect(maxLayoutShift).toBeLessThanOrEqual(0.1);
+});
+
+test("homepage shows a branded header fallback when its script is unavailable", async ({ browser }) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      javaScriptEnabled
+    });
+    const page = await context.newPage();
+    await page.route("https://fonts.googleapis.com/**", route => route.abort());
+    if (javaScriptEnabled) {
+      await page.route("**/js/components.js", route => route.abort());
+    }
+    await page.goto("http://127.0.0.1:4173/index.html");
+
+    const fallback = await page.locator("#site-header").evaluate(element => ({
+      empty: element.childElementCount === 0,
+      text: getComputedStyle(element, "::before").content,
+      height: element.getBoundingClientRect().height,
+      mainTop: document.querySelector("main").getBoundingClientRect().top
+    }));
+    expect(fallback.empty).toBe(true);
+    expect(fallback.text).toBe('"KANGNAARA JEWELLERY"');
+    expect(fallback.height).toBeGreaterThan(0);
+    expect(fallback.mainTop).toBeGreaterThanOrEqual(fallback.height);
+    await context.close();
+  }
+});
+
 test("catalogue preview does not expose sample prices, stock or ordering controls", async ({ page }) => {
   await page.goto("/shop.html");
 
