@@ -54,6 +54,22 @@
   const hasPhotos = product.images.length > 0;
   const sample = product.isSample !== false;
 
+  // Sample catalogue pages should stay out of search results. Once a real,
+  // orderable catalogue item is published, give it its own canonical URL.
+  const robotsMeta = doc.querySelector('meta[name="robots"]');
+  if (robotsMeta) {
+    robotsMeta.setAttribute("content", sample ? "noindex, follow" : "index, follow");
+  }
+  if (!sample) {
+    let canonical = doc.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = doc.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      doc.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", "https://kangnaara.in/product.html?id=" + encodeURIComponent(product.id));
+  }
+
   doc.title = product.name + " | " + config.brand.name;
   setDescription(product.description);
 
