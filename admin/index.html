@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f7f3ec">
+  <title>KANGNAARA | Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <script defer src="./admin.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="./" aria-label="KANGNAARA Admin home">
+        <span class="brand-mark">K</span>
+        <span><strong>KANGNAARA</strong><small>JEWELLERY · ADMIN</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav" aria-label="Admin sections">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-link" data-view="products"><span class="nav-icon">◇</span>Products</button>
+        <button class="nav-link" data-view="orders"><span class="nav-icon">▤</span>Orders</button>
+        <button class="nav-link" data-view="inventory"><span class="nav-icon">▦</span>Inventory</button>
+        <button class="nav-link" data-view="staff"><span class="nav-icon">♙</span>Staff</button>
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="environment"><i></i><span><b>STAGING</b><small>Preview environment</small></span></div>
+        <p>Phase 1A · Frontend groundwork</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="crumb">KANGNAARA <span>/</span> <b id="crumbLabel">Overview</b></div>
+        <div class="top-actions"><span class="status-pill"><i></i> UI PREVIEW</span><span class="avatar" aria-label="Owner profile placeholder">A</span></div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="view-overview">
+          <div class="page-heading">
+            <div><p class="eyebrow">CONTROL CENTRE</p><h1>Good afternoon.</h1><p class="subheading">Your KANGNAARA workspace, in one place.</p></div>
+            <span class="date-label" id="todayLabel"></span>
+          </div>
+          <div class="notice"><span class="notice-icon">i</span><div><b>Frontend preview only</b><p>Staging data, authentication, and management actions are not connected yet. No live store data is displayed or changed here.</p></div></div>
+          <div class="metric-grid">
+            <article class="metric-card"><span>PRODUCTS</span><strong>—</strong><small>Awaiting Staging connection</small></article>
+            <article class="metric-card"><span>ORDERS</span><strong>—</strong><small>Order module not enabled</small></article>
+            <article class="metric-card"><span>INVENTORY ALERTS</span><strong>—</strong><small>Inventory module not enabled</small></article>
+            <article class="metric-card"><span>TEAM MEMBERS</span><strong>—</strong><small>Role data not connected</small></article>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>Management areas</h2></div></div>
+          <div class="module-grid">
+            <button class="module-card" data-view="products"><span class="module-symbol">◇</span><b>Products</b><small>Catalogue structure and product operations</small><span class="module-arrow">→</span></button>
+            <button class="module-card" data-view="orders"><span class="module-symbol">▤</span><b>Orders</b><small>Order intent and fulfilment workflow</small><span class="module-arrow">→</span></button>
+            <button class="module-card" data-view="inventory"><span class="module-symbol">▦</span><b>Inventory</b><small>Stock levels and movement tracking</small><span class="module-arrow">→</span></button>
+            <button class="module-card" data-view="staff"><span class="module-symbol">♙</span><b>Staff & access</b><small>Team roles and access controls</small><span class="module-arrow">→</span></button>
+          </div>
+        </section>
+
+        <section class="view" id="view-products">
+          <div class="page-heading"><div><p class="eyebrow">CATALOGUE</p><h1>Products</h1><p class="subheading">Manage the KANGNAARA product catalogue.</p></div></div>
+          <div class="empty-panel"><span class="empty-symbol">◇</span><h2>Product management is not connected</h2><p>This screen is the Phase 1A layout only. Product reads, edits, uploads, archive actions and CSV tools will be enabled after the Staging schema, permissions and Storage policies are verified.</p><span class="tag">WAITING FOR STAGING FOUNDATION</span></div>
+        </section>
+
+        <section class="view" id="view-orders">
+          <div class="page-heading"><div><p class="eyebrow">SALES OPERATIONS</p><h1>Orders</h1><p class="subheading">Track customer order intent and fulfilment.</p></div></div>
+          <div class="empty-panel"><span class="empty-symbol">▤</span><h2>Order workflows are not enabled</h2><p>No order records or customer information are loaded in this preview. The order schema and access policies require a separate approved phase.</p><span class="tag">FUTURE PHASE</span></div>
+        </section>
+
+        <section class="view" id="view-inventory">
+          <div class="page-heading"><div><p class="eyebrow">STOCK CONTROL</p><h1>Inventory</h1><p class="subheading">A clear view of stock and inventory movement.</p></div></div>
+          <div class="empty-panel"><span class="empty-symbol">▦</span><h2>Inventory is not enabled</h2><p>Stock levels, adjustments, low-stock alerts and movement history will appear here after the inventory data model and permissions are approved.</p><span class="tag">FUTURE PHASE</span></div>
+        </section>
+
+        <section class="view" id="view-staff">
+          <div class="page-heading"><div><p class="eyebrow">PEOPLE & PERMISSIONS</p><h1>Staff</h1><p class="subheading">Manage team access with role-based permissions.</p></div></div>
+          <div class="empty-panel"><span class="empty-symbol">♙</span><h2>Staff access is not connected</h2><p>Owner identity, staff profiles, role enforcement and MFA must be verified in Staging before this area can display or change access.</p><span class="tag">OWNER VERIFICATION REQUIRED</span></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-heading"><div><p class="eyebrow">CONFIGURATION</p><h1>Settings</h1><p class="subheading">Workspace configuration and system health.</p></div></div>
+          <div class="settings-list">
+            <article class="setting-row"><div><b>Environment</b><small>Isolated development target</small></div><span class="setting-value">Staging only</span></article>
+            <article class="setting-row"><div><b>Authentication</b><small>Supabase Auth and MFA</small></div><span class="setting-value pending">Not connected</span></article>
+            <article class="setting-row"><div><b>Database migrations</b><small>Foundation and role policies</small></div><span class="setting-value pending">Awaiting approval</span></article>
+            <article class="setting-row"><div><b>Production access</b><small>Live store database</small></div><span class="setting-value locked">Blocked by design</span></article>
+            <article class="setting-row"><div><b>Public storefront</b><small>Existing KANGNAARA website</small></div><span class="setting-value">Preserved</span></article>
+          </div>
+        </section>
+        <footer class="footer">KANGNAARA JEWELLERY <span>·</span> Admin Dashboard 2.0 <span>·</span> Phase 1A preview</footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
