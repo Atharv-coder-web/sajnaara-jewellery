@@ -53,3 +53,5 @@ body.is-locked .app-shell{display:none}
 .form-message{min-height:18px;margin:0;color:var(--green);font-size:11px;line-height:1.5}
 .sign-out{border:0;cursor:pointer;font-family:inherit}
 @media(max-width:700px){.auth-card{padding:25px 20px}.product-editor,.product-list-panel{padding:17px}.form-grid{grid-template-columns:1fr}.list-heading{align-items:flex-start}.products-table{min-width:480px}}
+
+#signInForm[hidden],#mfaPanel[hidden]{display:none!important}
