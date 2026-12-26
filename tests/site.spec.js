@@ -814,7 +814,7 @@ test("robots directives keep the homepage indexable and private or sample pages 
   const expected = [
     ["/index.html", "index, follow"],
     ["/shop.html", "noindex, nofollow"],
-    ["/product.html?id=ear-001", "noindex, nofollow"],
+    ["/product.html?id=ear-001", "noindex, follow"],
     ["/admin.html", "noindex, nofollow"],
     ["/cart.html", "noindex"],
     ["/404.html", "noindex"]
