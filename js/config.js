@@ -139,6 +139,18 @@
         name: "Hair Accessories",
         description: "Clips, pins and statement pieces for festive hairstyles.",
         image: ""
+      },
+      {
+        id: "necklaces",
+        name: "Necklaces",
+        description: "Elegant necklace designs for everyday wear, celebrations and festive occasions.",
+        image: ""
+      },
+      {
+        id: "sets",
+        name: "Sets",
+        description: "Coordinated jewellery sets to complete your traditional and festive looks.",
+        image: ""
       }
     ],
 
