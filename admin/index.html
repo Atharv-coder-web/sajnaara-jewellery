@@ -10,9 +10,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./admin.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+  <script defer src="./staging-config.js"></script>
   <script defer src="./admin.js"></script>
 </head>
-<body>
+<body class="is-locked">
+  <section class="auth-gate" id="authGate" aria-live="polite">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="./" aria-label="KANGNAARA Admin"><span class="brand-mark">K</span><span><strong>KANGNAARA</strong><small>JEWELLERY · STAGING ADMIN</small></span></a>
+      <p class="eyebrow">SECURE WORKSPACE</p>
+      <h1 id="authTitle">Owner sign in</h1>
+      <p class="auth-description" id="authDescription">Sign in to the isolated KANGNAARA Staging workspace.</p>
+      <form id="signInForm" class="auth-form">
+        <label>Email address<input id="signInEmail" type="email" autocomplete="username" required></label>
+        <label>Password<input id="signInPassword" type="password" autocomplete="current-password" required></label>
+        <button class="primary-button" type="submit">Sign in securely</button>
+      </form>
+      <div id="mfaPanel" class="mfa-panel" hidden>
+        <p class="mfa-instruction" id="mfaInstruction">Set up your authenticator app and verify the code.</p>
+        <img id="mfaQr" class="mfa-qr" alt="Authenticator setup QR code" hidden>
+        <p id="mfaSecretWrap" class="mfa-secret-wrap" hidden>Manual setup key <code id="mfaSecret"></code></p>
+        <label>6-digit authenticator code<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button class="primary-button" id="verifyMfa" type="button">Verify and continue</button>
+      </div>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <p class="auth-footnote">Staging only. Production data and the public storefront are not connected to this dashboard.</p>
+    </div>
+  </section>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="./" aria-label="KANGNAARA Admin home">
@@ -38,7 +62,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
         <div class="crumb">KANGNAARA <span>/</span> <b id="crumbLabel">Overview</b></div>
-        <div class="top-actions"><span class="status-pill"><i></i> UI PREVIEW</span><span class="avatar" aria-label="Owner profile placeholder">A</span></div>
+        <div class="top-actions"><span class="status-pill" id="connectionStatus"><i></i> STAGING LOCKED</span><button class="avatar sign-out" id="ownerAvatar" type="button" aria-label="Sign out" title="Sign out" id="signOutButton">A</button></div>
       </header>
 
       <div class="content">
@@ -47,9 +71,9 @@
             <div><p class="eyebrow">CONTROL CENTRE</p><h1>Good afternoon.</h1><p class="subheading">Your KANGNAARA workspace, in one place.</p></div>
             <span class="date-label" id="todayLabel"></span>
           </div>
-          <div class="notice"><span class="notice-icon">i</span><div><b>Frontend preview only</b><p>Staging data, authentication, and management actions are not connected yet. No live store data is displayed or changed here.</p></div></div>
+          <div class="notice"><span class="notice-icon">i</span><div><b>Isolated Staging workspace</b><p>Product management connects only to the KANGNAARA Staging database. Production and the public storefront remain separate.</p></div></div>
           <div class="metric-grid">
-            <article class="metric-card"><span>PRODUCTS</span><strong>—</strong><small>Awaiting Staging connection</small></article>
+            <article class="metric-card"><span>PRODUCTS</span><strong id="productsMetric">—</strong><small>Products in Staging catalogue</small></article>
             <article class="metric-card"><span>ORDERS</span><strong>—</strong><small>Order module not enabled</small></article>
             <article class="metric-card"><span>INVENTORY ALERTS</span><strong>—</strong><small>Inventory module not enabled</small></article>
             <article class="metric-card"><span>TEAM MEMBERS</span><strong>—</strong><small>Role data not connected</small></article>
@@ -65,7 +89,38 @@
 
         <section class="view" id="view-products">
           <div class="page-heading"><div><p class="eyebrow">CATALOGUE</p><h1>Products</h1><p class="subheading">Manage the KANGNAARA product catalogue.</p></div></div>
-          <div class="empty-panel"><span class="empty-symbol">◇</span><h2>Product management is not connected</h2><p>This screen is the Phase 1A layout only. Product reads, edits, uploads, archive actions and CSV tools will be enabled after the Staging schema, permissions and Storage policies are verified.</p><span class="tag">WAITING FOR STAGING FOUNDATION</span></div>
+          <div class="product-workspace">
+            <section class="product-editor">
+              <div class="section-heading"><div><p class="eyebrow">NEW CATALOGUE ITEM</p><h2>Add a product</h2></div></div>
+              <form id="productForm" class="product-form">
+                <div class="form-grid">
+                  <label>Product name<input name="name" required maxlength="120" placeholder="e.g. Pearl drop earrings"></label>
+                  <label>SKU<input name="sku" required maxlength="48" placeholder="e.g. KNG-ER-001"></label>
+                  <label>Category<select name="category" required><option value="earrings">Earrings</option><option value="bangles">Bangles</option><option value="bracelets">Bracelets</option><option value="rings">Rings</option><option value="hair-accessories">Hair accessories</option></select></label>
+                  <label>Selling price (₹)<input name="price" type="number" min="1" step="1" required></label>
+                  <label>MRP (₹)<input name="original_price" type="number" min="0" step="1" value="0"></label>
+                  <label>Material<input name="material" maxlength="100" placeholder="Optional"></label>
+                  <label>Colour<input name="colour" maxlength="80" placeholder="Optional"></label>
+                  <label>Size<input name="size" maxlength="80" placeholder="Optional"></label>
+                </div>
+                <label>Description<textarea name="description" rows="2" maxlength="500" placeholder="Short product description"></textarea></label>
+                <label>Product details<textarea name="details" rows="3" maxlength="2000" placeholder="Details, dimensions, care instructions..."></textarea></label>
+                <label>Search tags<input name="tags" maxlength="300" placeholder="pearl, party wear, gold tone"></label>
+                <label>Product photos<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>JPG, PNG or WebP. Maximum 5 MB per image.</small></label>
+                <div class="form-options">
+                  <label class="check-label"><input name="in_stock" type="checkbox" checked> In stock</label>
+                  <label class="check-label"><input name="featured" type="checkbox"> Feature on homepage</label>
+                </div>
+                <button class="primary-button" id="saveProduct" type="submit">Save product to Staging</button>
+                <p class="form-message" id="productMessage" role="status"></p>
+              </form>
+            </section>
+            <section class="product-list-panel">
+              <div class="list-heading"><div><p class="eyebrow">STAGING CATALOGUE</p><h2>Saved products</h2></div><button class="secondary-button" id="refreshProducts" type="button">Refresh</button></div>
+              <label class="search-label">Search products<input id="productSearch" type="search" placeholder="Search by name or SKU"></label>
+              <div class="table-wrap"><table class="products-table"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Status</th></tr></thead><tbody id="productsTableBody"><tr><td colspan="4">Sign in to load Staging products.</td></tr></tbody></table></div>
+            </section>
+          </div>
         </section>
 
         <section class="view" id="view-orders">

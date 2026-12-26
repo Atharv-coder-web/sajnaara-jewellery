@@ -1,23 +1,39 @@
-# KANGNAARA Admin Dashboard 2.0 · Phase 1A
-
-This directory contains the isolated frontend groundwork for the Admin Dashboard 2.0.
+# KANGNAARA Admin Dashboard 2.0 · Staging Product Manager
 
 ## Current scope
 
-- Responsive six-section navigation: Overview, Products, Orders, Inventory, Staff, Settings.
-- KANGNAARA visual system using Cormorant Garamond, Jost, ivory, warm brown and soft gold.
-- Honest preview states; no fabricated business metrics or customer records.
-- No Supabase client, authentication, database calls, Storage calls, or write actions.
-- Existing root storefront files and legacy `admin.html` are not modified.
+- Responsive KANGNAARA admin workspace with Overview, Products, Orders, Inventory, Staff and Settings sections.
+- Products module connects only to the isolated Supabase Staging project.
+- Email/password sign-in with owner allowlist verification.
+- TOTP MFA enrollment and challenge flow. Product and image operations require an AAL2 session.
+- Product list, search, create, image upload and archive operations.
+- Product images use the public `product-images` bucket with 5 MB JPEG/PNG/WebP restrictions.
+- New products are active and verified for catalogue display, but remain non-orderable. Existing `catalogueMode: true`, cart, checkout and WhatsApp ordering behavior is unchanged.
+- No service-role key or database password is shipped to the browser.
+- Orders, Inventory, Staff role management and Settings writes remain disabled pending their own approved phases.
 
-## Security and rollout boundary
+## Staging connection
 
-This is a frontend preview only. It is not an authenticated admin application and must not be treated as an authorization boundary. Do not use it to manage live business data.
+`staging-config.js` contains only the Staging project URL and its public publishable key. It must never be replaced with Production credentials. The root `js/backend-config.js` remains the public site's existing Production configuration and is not loaded by this admin page.
 
-The supplied Phase 0 ground truth authorizes Phase 1A frontend groundwork only. Connected authentication, role enforcement, schema changes, and Production work remain blocked pending their respective prerequisites and owner approvals.
+## Database migrations
 
-The live production catalogue currently lacks the Stage 1 lifecycle columns. Do not assume the repository SQL is the live schema, and do not convert existing text product IDs or replace the `images text[]` representation as part of Phase 1A.
+The three migrations under `supabase/migrations/` were applied and verified on Staging only:
+
+1. Product and admin allowlist tables, RLS and product image bucket.
+2. Minimal anon table grant required by the RLS membership lookup. The admin allowlist remains row-protected.
+3. Least-privilege table grants, AAL2 restrictive policies and the verified single-owner Staging allowlist entry.
+
+The live Staging database has RLS enabled on both public tables. Anonymous users can read only active, non-sample products. They cannot insert products. Authenticated admin product and image operations require AAL2.
+
+## Important limits
+
+- This branch is not yet merged or deployed.
+- The Staging owner has no verified MFA factor yet. Sign-in will guide the owner through TOTP enrollment before the product manager unlocks.
+- Leaked-password protection remains disabled in the Staging Auth settings and is a security warning to resolve before broader use.
+- No Production database, Production credentials, public storefront files, legacy `admin.html`, DNS or SEO configuration were changed.
+- No customer checkout, online payment gateway or orderability setting is enabled.
 
 ## Local preview
 
-Serve the repository root with any static HTTP server and open `/admin/`. No build step or third-party runtime dependency is required.
+Serve the repository root with a static HTTP server and open `/admin/`. The dashboard loads the pinned Supabase JS v2 CDN build and the Staging-only client configuration.
