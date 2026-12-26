@@ -61,7 +61,7 @@
     body.classList.remove("is-locked");
     authGate.hidden = true;
     connectionStatus.innerHTML = "<i></i> STAGING CONNECTED";
-    const avatar = document.getElementById("ownerAvatar");
+    const avatar = document.getElementById("signOutButton");
     avatar.textContent = (user.email || "A").slice(0, 1).toUpperCase();
     avatar.title = user.email || "Signed in";
     loadProducts();
