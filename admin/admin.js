@@ -2,7 +2,7 @@
   "use strict";
 
   const config = window.KANGNAARA_STAGING;
-  const sdk = window.supabase;
+  let sdk = window.supabase;
   const body = document.body;
   const authGate = document.getElementById("authGate");
   const signInForm = document.getElementById("signInForm");
@@ -167,6 +167,7 @@
     button.disabled = true;
     button.textContent = "Signing in…";
     try {
+      if (!client) throw new Error("The Staging connection is not ready. Reload the page and wait for the connection message before signing in.");
       const email = document.getElementById("signInEmail").value.trim();
       const password = document.getElementById("signInPassword").value;
       const { data, error } = await client.auth.signInWithPassword({email, password});
@@ -372,15 +373,43 @@
   const date = new Intl.DateTimeFormat("en-IN", {weekday:"long",day:"numeric",month:"long",year:"numeric"});
   document.getElementById("todayLabel").textContent = date.format(new Date());
 
+  async function ensureSupabaseSdk() {
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      return window.supabase;
+    }
+    const fallback = document.createElement("script");
+    fallback.src = "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js";
+    fallback.async = true;
+    await new Promise((resolve, reject) => {
+      fallback.onload = resolve;
+      fallback.onerror = () => reject(new Error("The Supabase library could not load from either CDN. Check your internet connection or content blocker, then reload this page."));
+      document.head.appendChild(fallback);
+    });
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      throw new Error("The Supabase library loaded, but its client API was unavailable. Reload the dashboard and try again.");
+    }
+    return window.supabase;
+  }
+
   async function init() {
-    if (!config || !sdk || typeof sdk.createClient !== "function") {
+    const signInButton = signInForm.querySelector('button[type="submit"]');
+    signInButton.disabled = true;
+    if (!config || !config.url || !config.publishableKey) {
       showAuthGate();
-      setAuthError("The Staging client could not load. Check the Supabase script and staging-config.js.");
+      setAuthError("The Staging configuration is missing. Reload the dashboard or contact the site administrator.");
+      return;
+    }
+    try {
+      sdk = await ensureSupabaseSdk();
+    } catch (loadError) {
+      showAuthGate();
+      setAuthError(loadError.message);
       return;
     }
     client = sdk.createClient(config.url, config.publishableKey, {
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
     });
+    signInButton.disabled = false;
     const {data:{session},error} = await client.auth.getSession();
     if (error) {
       showAuthGate();
