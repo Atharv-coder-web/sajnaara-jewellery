@@ -1,0 +1,13 @@
+alter table public.products drop constraint if exists products_category_check;
+
+alter table public.products
+  add constraint products_category_check
+  check (category = any (array[
+    'earrings',
+    'bangles',
+    'bracelets',
+    'rings',
+    'hair-accessories',
+    'necklaces',
+    'sets'
+  ]::text[]));
