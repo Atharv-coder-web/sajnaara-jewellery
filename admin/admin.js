@@ -346,7 +346,7 @@
       productForm.reset();
       productForm.querySelector('[name="in_stock"]').checked = true;
       productForm.querySelector('[name="original_price"]').value = "0";
-      productMessage.textContent = "Product saved to Staging and marked as published. Customer ordering remains disabled.";
+      productMessage.textContent = "Product saved to Staging. It will not appear on the live store until a separately approved Production rollout. Customer ordering remains disabled.";
       await loadProducts();
     } catch (error) {
       if (uploadedPaths.length) {
