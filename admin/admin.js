@@ -181,6 +181,7 @@
     if (assuranceError) throw assuranceError;
 
     if (assurance.currentLevel === "aal2") {
+      await requireOwner(user);
       showWorkspace(user);
       return;
     }
@@ -218,14 +219,15 @@
   }
 
   async function finishSignIn(user) {
-    await requireOwner(user);
+    // Staff profiles are protected by AAL2 RLS. Never query them before MFA.
     const { data: assurance, error } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
     if (error) throw error;
-    if (assurance.currentLevel === "aal2") {
-      showWorkspace(user);
+    if (assurance.currentLevel !== "aal2") {
+      await beginMfa(user);
       return;
     }
-    await beginMfa(user);
+    await requireOwner(user);
+    showWorkspace(user);
   }
 
   signInForm.addEventListener("submit", async event => {
@@ -278,6 +280,8 @@
       if (assurance.currentLevel !== "aal2") {
         throw new Error("MFA verification did not reach the required security level. Try again.");
       }
+      // Only now is staff_profiles readable under the Staging AAL2 policy.
+      await requireOwner(sessionData.user);
       showWorkspace(sessionData.user);
     } catch (error) {
       setAuthError(error.message || "MFA verification failed.");
