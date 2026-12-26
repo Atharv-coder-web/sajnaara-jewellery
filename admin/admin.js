@@ -26,6 +26,7 @@
   let pendingFactorId = null;
   let mfaMode = "enroll";
   let allProducts = [];
+  let currentRole = "owner";
 
   function showView(name) {
     if (!labels[name]) return;
@@ -66,19 +67,25 @@
     avatar.title = user.email || "Signed in";
     loadProducts();
     renderAdminModules();
+    document.querySelector('[data-view="inventory"]').hidden = currentRole === "staff";
+    document.querySelector('[data-view="staff"]').hidden = currentRole !== "owner";
+    document.querySelector('[data-view="settings"]').hidden = currentRole !== "owner";
+    const editor = document.querySelector("#productForm")?.closest(".product-editor");
+    if (editor) editor.hidden = currentRole === "staff";
   }
 
   async function requireOwner(user) {
     const { data, error } = await client
-      .from("admin_users")
-      .select("user_id")
+      .from("staff_profiles")
+      .select("user_id,role,is_active")
       .eq("user_id", user.id)
       .maybeSingle();
     if (error) throw error;
-    if (!data) {
+    if (!data || !data.is_active) {
       await client.auth.signOut();
-      throw new Error("This account is not on the KANGNAARA Staging admin allowlist.");
+      throw new Error("This account is not active in the KANGNAARA Staging staff list.");
     }
+    currentRole = data.role;
   }
 
   function showMfaPanel({title, description, instruction, qr, secret, mode, factorId}) {
