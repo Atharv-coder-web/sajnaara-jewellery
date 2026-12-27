@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./admin.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script defer src="./staging-config.js"></script>
+  <script defer src="./publishing-config.js"></script>
   <script defer src="./admin.js"></script>
 </head>
 <body class="is-locked">
@@ -20,7 +21,7 @@
       <a class="brand auth-brand" href="./" aria-label="KANGNAARA Admin"><span class="brand-mark">K</span><span><strong>KANGNAARA</strong><small>JEWELLERY · ADMIN WORKSPACE</small></span></a>
       <p class="eyebrow">SECURE WORKSPACE</p>
       <h1 id="authTitle">Owner sign in</h1>
-      <p class="auth-description" id="authDescription">Sign in securely to manage the KANGNAARA main workspace and live product catalogue.</p>
+      <p class="auth-description" id="authDescription">Sign in securely to manage the KANGNAARA catalogue and publish products to the live website.</p>
       <form id="signInForm" class="auth-form">
         <label>Email address<input id="signInEmail" type="email" autocomplete="username" required></label>
         <label>Password<input id="signInPassword" type="password" autocomplete="current-password" required></label>
@@ -34,7 +35,7 @@
         <button class="primary-button" id="verifyMfa" type="button">Verify and continue</button>
       </div>
       <p class="auth-error" id="authError" role="alert"></p>
-      <p class="auth-footnote">This is the main KANGNAARA database used by both Admin and the public website.</p>
+      <p class="auth-footnote">Product uploads publish to the live catalogue after secure staff verification. Customer ordering remains disabled.</p>
     </div>
   </section>
   <div class="app-shell">
@@ -55,7 +56,7 @@
         <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="environment"><i></i><span><b>MAIN DATABASE</b><small>Shared by Admin & website</small></span></div>
+        <div class="environment"><i></i><span><b>STAGING + LIVE</b><small>Live catalogue publishing</small></span></div>
         <p>Phase 1A · Frontend groundwork</p>
       </div>
     </aside>
@@ -70,12 +71,12 @@
       <div class="content">
         <section class="view active" id="view-overview">
           <div class="page-heading">
-            <div><p class="eyebrow">CONTROL CENTRE</p><h1>Good afternoon.</h1><p class="subheading">Your KANGNAARA main workspace.</p></div>
+            <div><p class="eyebrow">CONTROL CENTRE</p><h1>Good afternoon.</h1><p class="subheading">Your KANGNAARA workspace, with live catalogue publishing.</p></div>
             <span class="date-label" id="todayLabel"></span>
           </div>
-          <div class="notice"><span class="notice-icon">i</span><div><b>Connected catalogue workspace</b><p>The Admin Dashboard and public website use the same KANGNAARA database. New products appear on the website automatically.</p></div></div>
+          <div class="notice"><span class="notice-icon">i</span><div><b>Connected catalogue workspace</b><p>Admin operations stay protected in Staging. New products and archive actions are securely published to the live website.</p></div></div>
           <div class="metric-grid">
-            <article class="metric-card"><span>PRODUCTS</span><strong id="productsMetric">—</strong><small>Products in main catalogue</small></article>
+            <article class="metric-card"><span>PRODUCTS</span><strong id="productsMetric">—</strong><small>Products in Staging catalogue</small></article>
             <article class="metric-card"><span>ORDERS</span><strong>—</strong><small>Order module not enabled</small></article>
             <article class="metric-card"><span>INVENTORY ALERTS</span><strong>—</strong><small>Inventory module not enabled</small></article>
             <article class="metric-card"><span>TEAM MEMBERS</span><strong>—</strong><small>Role data not connected</small></article>
@@ -113,14 +114,14 @@
                   <label class="check-label"><input name="in_stock" type="checkbox" checked> In stock</label>
                   <label class="check-label"><input name="featured" type="checkbox"> Feature on homepage</label>
                 </div>
-                <button class="primary-button" id="saveProduct" type="submit">Publish to website</button>
+                <button class="primary-button" id="saveProduct" type="submit">Publish to live website</button>
                 <p class="form-message" id="productMessage" role="status"></p>
               </form>
             </section>
             <section class="product-list-panel">
               <div class="list-heading"><div><p class="eyebrow">ADMIN CATALOGUE</p><h2>Products managed in Admin</h2></div><button class="secondary-button" id="refreshProducts" type="button">Refresh</button></div>
               <label class="search-label">Search products<input id="productSearch" type="search" placeholder="Search by name or SKU"></label>
-              <div class="table-wrap"><table class="products-table"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Status</th></tr></thead><tbody id="productsTableBody"><tr><td colspan="4">Sign in to load KANGNAARA products.</td></tr></tbody></table></div>
+              <div class="table-wrap"><table class="products-table"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Status</th></tr></thead><tbody id="productsTableBody"><tr><td colspan="4">Sign in to load Staging products.</td></tr></tbody></table></div>
             </section>
           </div>
         </section>
@@ -153,8 +154,8 @@
         </section>
 
         <section class="view" id="view-excel">
-          <div class="page-heading"><div><p class="eyebrow">REPORTING</p><h1>Excel & exports</h1><p class="subheading">Download KANGNAARA main workspace reports as CSV files that open in Microsoft Excel.</p></div></div>
-          <div class="notice"><span class="notice-icon">i</span><div><b>Read-only reporting</b><p>These downloads use the same main database as the website.</p></div></div>
+          <div class="page-heading"><div><p class="eyebrow">REPORTING</p><h1>Excel & exports</h1><p class="subheading">Download Admin workspace reports as CSV files that open in Microsoft Excel.</p></div></div>
+          <div class="notice"><span class="notice-icon">i</span><div><b>Read-only reporting</b><p>These downloads use Admin workspace data. They do not change the live catalogue.</p></div></div>
           <section class="module-panel"><h2>Download spreadsheets</h2><div class="form-grid">
             <button class="secondary-button" data-export="products" type="button">Export product catalogue</button>
             <button class="secondary-button" data-export="orders" type="button">Export orders</button>
@@ -165,10 +166,10 @@
         <section class="view" id="view-settings">
           <div class="page-heading"><div><p class="eyebrow">CONFIGURATION</p><h1>Settings</h1><p class="subheading">Workspace configuration and system health.</p></div></div>
           <div class="settings-list">
-            <article class="setting-row"><div><b>Main database</b><small>Shared by Admin Dashboard and public website</small></div><span class="setting-value">KANGNAARA main</span></article>
+            <article class="setting-row"><div><b>Environment</b><small>Isolated development target</small></div><span class="setting-value">Staging only</span></article>
             <article class="setting-row"><div><b>Authentication</b><small>Supabase Auth and MFA</small></div><span class="setting-value pending">Not connected</span></article>
             <article class="setting-row"><div><b>Database migrations</b><small>Foundation and role policies</small></div><span class="setting-value pending">Awaiting approval</span></article>
-            <article class="setting-row"><div><b>Public catalogue</b><small>Reads directly from this database</small></div><span class="setting-value">Connected</span></article>
+            <article class="setting-row"><div><b>Production access</b><small>Live store database</small></div><span class="setting-value">Secure product publishing enabled</span></article>
             <article class="setting-row"><div><b>Public storefront</b><small>Existing KANGNAARA website</small></div><span class="setting-value">Preserved</span></article>
           </div>
         </section>
