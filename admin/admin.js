@@ -2,7 +2,6 @@
   "use strict";
 
   const config = window.KANGNAARA_STAGING;
-  const publishing = window.KANGNAARA_PUBLISHING;
   let sdk = window.supabase;
   const body = document.body;
   const authGate = document.getElementById("authGate");
@@ -59,30 +58,6 @@
     authError.textContent = message;
   }
 
-  async function publishToProduction(action, payload) {
-    if (!publishing || !publishing.url || !publishing.publishableKey) {
-      throw new Error("Live publishing is not configured.");
-    }
-    const {data: sessionData, error: sessionError} = await client.auth.getSession();
-    if (sessionError) throw sessionError;
-    const accessToken = sessionData?.session?.access_token;
-    if (!accessToken) throw new Error("Your secure Staging session expired. Sign in again.");
-    const response = await fetch(publishing.url.replace(/\/+$/, "") + "/functions/v1/admin-publish-product", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": publishing.publishableKey,
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify({action, ...payload})
-    });
-    let result = {};
-    try { result = await response.json(); } catch (_) {}
-    if (!response.ok || !result.ok) {
-      throw new Error(result.error || "The live website could not be updated (" + response.status + ").");
-    }
-    return result;
-  }
 
   function applyRoleAccess() {
     const roleViews = {
@@ -151,7 +126,7 @@
   function showWorkspace(user) {
     body.classList.remove("is-locked");
     authGate.hidden = true;
-    connectionStatus.innerHTML = "<i></i> STAGING + LIVE PUBLISHING";
+    connectionStatus.innerHTML = "<i></i> MAIN DATABASE CONNECTED";
     const avatar = document.getElementById("signOutButton");
     avatar.textContent = (user.email || "A").slice(0, 1).toUpperCase();
     avatar.title = user.email || "Signed in";
@@ -369,26 +344,15 @@
     if (!button) return;
     const id = button.dataset.archive;
     button.disabled = true;
-    const {error: stageError} = await client.from("products")
+    const {error} = await client.from("products")
       .update({is_active:false,is_orderable:false,updated_at:new Date().toISOString()})
       .eq("id", id);
-    if (stageError) {
-      productMessage.textContent = stageError.message;
+    if (error) {
+      productMessage.textContent = error.message;
       button.disabled = false;
       return;
     }
-    try {
-      await publishToProduction("archive", {id});
-      productMessage.textContent = "Product archived from the live website and Staging.";
-    } catch (error) {
-      const rollback = await client.from("products")
-        .update({is_active:true,updated_at:new Date().toISOString()})
-        .eq("id", id);
-      productMessage.textContent = "Live archive failed. " + (rollback.error ? "Staging rollback also failed: " + rollback.error.message : "The Staging change was rolled back.") + " " + (error.message || "");
-      button.disabled = false;
-      await loadProducts();
-      return;
-    }
+    productMessage.textContent = "Product archived from the KANGNAARA main catalogue.";
     await loadProducts();
   });
 
@@ -404,7 +368,6 @@
     const id = sku.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const files = [...(form.getAll("images") || [])].filter(file => file && file.size > 0);
     const uploadedPaths = [];
-    let stagingSaved = false;
     try {
       if (!id) throw new Error("Enter a valid SKU.");
       if (files.some(file => !["image/jpeg","image/png","image/webp"].includes(file.type))) {
@@ -454,37 +417,20 @@
       };
       const {error: insertError} = await client.from("products").insert(product);
       if (insertError) throw insertError;
-      stagingSaved = true;
-
-      const liveResult = await publishToProduction("publish", {
-        product,
-        stagingImageUrls: imageUrls
-      });
-      const liveImages = liveResult.product?.images || [];
-      const stageImageUpdate = await client.from("products")
-        .update({images:liveImages,updated_at:new Date().toISOString()})
-        .eq("id", id);
-      if (!stageImageUpdate.error) {
-        if (uploadedPaths.length) await client.storage.from(config.bucket).remove(uploadedPaths);
-        uploadedPaths.length = 0;
-      }
 
       productForm.reset();
       productForm.querySelector('[name="in_stock"]').checked = true;
       productForm.querySelector('[name="original_price"]').value = "0";
-      productMessage.textContent = "Published successfully. This product is now on the live KANGNAARA website. Customer ordering remains disabled.";
+      productMessage.textContent = "Product published to the KANGNAARA main catalogue. It will appear on the website automatically. Customer ordering remains disabled.";
       await loadProducts();
     } catch (error) {
-      if (!stagingSaved && uploadedPaths.length) {
+      if (uploadedPaths.length) {
         await client.storage.from(config.bucket).remove(uploadedPaths);
       }
-      productMessage.textContent = stagingSaved
-        ? "Saved in Staging, but live publishing failed. " + (error.message || "Try publishing again.")
-        : (error.message || "Could not save product.");
-      if (stagingSaved) await loadProducts();
+      productMessage.textContent = error.message || "Could not save product.";
     } finally {
       saveButton.disabled = false;
-      saveButton.textContent = "Publish to live website";
+      saveButton.textContent = "Publish to website";
     }
   });
 
@@ -495,7 +441,7 @@
     signInForm.hidden = false;
     mfaPanel.hidden = true;
     authTitle.textContent = "Owner sign in";
-    authDescription.textContent = "Sign in securely to manage the KANGNAARA catalogue and publish products to the live website.";
+    authDescription.textContent = "Sign in securely to manage the KANGNAARA main workspace and live product catalogue.";
   });
 
   const date = new Intl.DateTimeFormat("en-IN", {weekday:"long",day:"numeric",month:"long",year:"numeric"});
