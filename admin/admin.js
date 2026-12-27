@@ -67,7 +67,7 @@
     if (sessionError) throw sessionError;
     const accessToken = sessionData?.session?.access_token;
     if (!accessToken) throw new Error("Your secure Staging session expired. Sign in again.");
-    const response = await fetch(publishing.url.replace(/\\/$/, "") + "/functions/v1/admin-publish-product", {
+    const response = await fetch(publishing.url.replace(/\/+$/, "") + "/functions/v1/admin-publish-product", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
