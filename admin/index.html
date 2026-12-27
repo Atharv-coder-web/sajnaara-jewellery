@@ -71,10 +71,10 @@
       <div class="content">
         <section class="view active" id="view-overview">
           <div class="page-heading">
-            <div><p class="eyebrow">CONTROL CENTRE</p><h1>Good afternoon.</h1><p class="subheading">Your KANGNAARA workspace, in one place.</p></div>
+            <div><p class="eyebrow">CONTROL CENTRE</p><h1>Good afternoon.</h1><p class="subheading">Your KANGNAARA workspace, with live catalogue publishing.</p></div>
             <span class="date-label" id="todayLabel"></span>
           </div>
-          <div class="notice"><span class="notice-icon">i</span><div><b>Isolated Staging workspace</b><p>Product management connects only to the KANGNAARA Staging database. Production and the public storefront remain separate.</p></div></div>
+          <div class="notice"><span class="notice-icon">i</span><div><b>Connected catalogue workspace</b><p>Admin operations stay protected in Staging. New products and archive actions are securely published to the live website.</p></div></div>
           <div class="metric-grid">
             <article class="metric-card"><span>PRODUCTS</span><strong id="productsMetric">—</strong><small>Products in Staging catalogue</small></article>
             <article class="metric-card"><span>ORDERS</span><strong>—</strong><small>Order module not enabled</small></article>
@@ -114,12 +114,12 @@
                   <label class="check-label"><input name="in_stock" type="checkbox" checked> In stock</label>
                   <label class="check-label"><input name="featured" type="checkbox"> Feature on homepage</label>
                 </div>
-                <button class="primary-button" id="saveProduct" type="submit">Save product to Staging</button>
+                <button class="primary-button" id="saveProduct" type="submit">Publish to live website</button>
                 <p class="form-message" id="productMessage" role="status"></p>
               </form>
             </section>
             <section class="product-list-panel">
-              <div class="list-heading"><div><p class="eyebrow">STAGING CATALOGUE</p><h2>Saved products</h2></div><button class="secondary-button" id="refreshProducts" type="button">Refresh</button></div>
+              <div class="list-heading"><div><p class="eyebrow">ADMIN CATALOGUE</p><h2>Products managed in Admin</h2></div><button class="secondary-button" id="refreshProducts" type="button">Refresh</button></div>
               <label class="search-label">Search products<input id="productSearch" type="search" placeholder="Search by name or SKU"></label>
               <div class="table-wrap"><table class="products-table"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Status</th></tr></thead><tbody id="productsTableBody"><tr><td colspan="4">Sign in to load Staging products.</td></tr></tbody></table></div>
             </section>
@@ -154,8 +154,8 @@
         </section>
 
         <section class="view" id="view-excel">
-          <div class="page-heading"><div><p class="eyebrow">REPORTING</p><h1>Excel & exports</h1><p class="subheading">Download Staging reports as CSV files that open in Microsoft Excel.</p></div></div>
-          <div class="notice"><span class="notice-icon">i</span><div><b>Read-only reporting</b><p>These downloads use Staging data only. They do not change products, orders, stock or the live storefront.</p></div></div>
+          <div class="page-heading"><div><p class="eyebrow">REPORTING</p><h1>Excel & exports</h1><p class="subheading">Download Admin workspace reports as CSV files that open in Microsoft Excel.</p></div></div>
+          <div class="notice"><span class="notice-icon">i</span><div><b>Read-only reporting</b><p>These downloads use Admin workspace data. They do not change the live catalogue.</p></div></div>
           <section class="module-panel"><h2>Download spreadsheets</h2><div class="form-grid">
             <button class="secondary-button" data-export="products" type="button">Export product catalogue</button>
             <button class="secondary-button" data-export="orders" type="button">Export orders</button>
@@ -169,7 +169,7 @@
             <article class="setting-row"><div><b>Environment</b><small>Isolated development target</small></div><span class="setting-value">Staging only</span></article>
             <article class="setting-row"><div><b>Authentication</b><small>Supabase Auth and MFA</small></div><span class="setting-value pending">Not connected</span></article>
             <article class="setting-row"><div><b>Database migrations</b><small>Foundation and role policies</small></div><span class="setting-value pending">Awaiting approval</span></article>
-            <article class="setting-row"><div><b>Production access</b><small>Live store database</small></div><span class="setting-value locked">Blocked by design</span></article>
+            <article class="setting-row"><div><b>Production access</b><small>Live store database</small></div><span class="setting-value">Secure product publishing enabled</span></article>
             <article class="setting-row"><div><b>Public storefront</b><small>Existing KANGNAARA website</small></div><span class="setting-value">Preserved</span></article>
           </div>
         </section>
