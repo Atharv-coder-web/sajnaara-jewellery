@@ -157,7 +157,7 @@ Deno.serve(async (req: Request) => {
         stock_quantity: 0,
         low_stock_threshold: 3,
         featured: source.featured === true,
-        date_added: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(source.date_added || "")) ? source.date_added : new Date().toISOString().slice(0, 10),
+        date_added: /^\d{4}-\d{2}-\d{2}$/.test(String(source.date_added || "")) ? source.date_added : new Date().toISOString().slice(0, 10),
         updated_at: new Date().toISOString()
       };
       const { data, error } = await production.from("products")
