@@ -67,14 +67,16 @@
     if (sessionError) throw sessionError;
     const accessToken = sessionData?.session?.access_token;
     if (!accessToken) throw new Error("Your secure Staging session expired. Sign in again.");
+    const headers = {
+      "apikey": publishing.publishableKey,
+      "Authorization": "Bearer " + accessToken
+    };
+    const isFormData = payload instanceof FormData;
+    if (!isFormData) headers["Content-Type"] = "application/json";
     const response = await fetch(publishing.url.replace(/\/+$/, "") + "/functions/v1/admin-publish-product", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": publishing.publishableKey,
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify({action, ...payload})
+      headers,
+      body: isFormData ? payload : JSON.stringify({action, ...payload})
     });
     let result = {};
     try { result = await response.json(); } catch (_) {}
@@ -319,16 +321,14 @@
 
   async function loadProducts() {
     productsTableBody.innerHTML = '<tr><td colspan="4">Loading products…</td></tr>';
-    const { data, error } = await client
-      .from("products")
-      .select("id,sku,name,category,price,original_price,description,details,material,colour,size,tags,images,is_sample,is_active,is_orderable,in_stock,stock_quantity,low_stock_threshold,featured,created_at")
-      .order("created_at", {ascending:false});
-    if (error) {
-      productsTableBody.innerHTML = '<tr><td colspan="4">Could not load products. Check the Staging connection.</td></tr>';
+    try {
+      const result = await publishToProduction("list", {});
+      allProducts = result.products || [];
+    } catch (error) {
+      productsTableBody.innerHTML = '<tr><td colspan="4">Could not load the Production catalogue.</td></tr>';
       productMessage.textContent = error.message;
       return;
     }
-    allProducts = data || [];
     productsMetric.textContent = String(allProducts.length);
     renderProducts();
   }
@@ -369,24 +369,12 @@
     if (!button) return;
     const id = button.dataset.archive;
     button.disabled = true;
-    const {error: stageError} = await client.from("products")
-      .update({is_active:false,is_orderable:false,updated_at:new Date().toISOString()})
-      .eq("id", id);
-    if (stageError) {
-      productMessage.textContent = stageError.message;
-      button.disabled = false;
-      return;
-    }
     try {
       await publishToProduction("archive", {id});
-      productMessage.textContent = "Product archived from the live website and Staging.";
+      productMessage.textContent = "Product archived from the Production catalogue.";
     } catch (error) {
-      const rollback = await client.from("products")
-        .update({is_active:true,updated_at:new Date().toISOString()})
-        .eq("id", id);
-      productMessage.textContent = "Live archive failed. " + (rollback.error ? "Staging rollback also failed: " + rollback.error.message : "The Staging change was rolled back.") + " " + (error.message || "");
+      productMessage.textContent = "Production archive failed. " + (error.message || "");
       button.disabled = false;
-      await loadProducts();
       return;
     }
     await loadProducts();
@@ -403,10 +391,9 @@
     const name = String(form.get("name") || "").trim();
     const id = sku.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const files = [...(form.getAll("images") || [])].filter(file => file && file.size > 0);
-    const uploadedPaths = [];
-    let stagingSaved = false;
     try {
       if (!id) throw new Error("Enter a valid SKU.");
+      if (files.length > 5) throw new Error("A product can have at most five images.");
       if (files.some(file => !["image/jpeg","image/png","image/webp"].includes(file.type))) {
         throw new Error("Only JPG, PNG and WebP images are accepted.");
       }
@@ -417,20 +404,6 @@
       const originalPrice = Number(form.get("original_price") || 0);
       if (!Number.isInteger(price) || price <= 0) throw new Error("Selling price must be a positive whole number.");
       if (!Number.isInteger(originalPrice) || originalPrice < 0) throw new Error("MRP must be a non-negative whole number.");
-
-      const imageUrls = [];
-      for (let index = 0; index < files.length; index++) {
-        const file = files[index];
-        const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
-        const path = id + "/" + Date.now() + "-" + index + "." + extension;
-        const {error: uploadError} = await client.storage.from(config.bucket).upload(path, file, {
-          cacheControl:"3600", upsert:false, contentType:file.type
-        });
-        if (uploadError) throw uploadError;
-        uploadedPaths.push(path);
-        const {data: publicUrl} = client.storage.from(config.bucket).getPublicUrl(path);
-        imageUrls.push(publicUrl.publicUrl);
-      }
 
       const product = {
         id, sku, name,
@@ -443,45 +416,25 @@
         colour:String(form.get("colour") || "").trim(),
         size:String(form.get("size") || "").trim(),
         tags:String(form.get("tags") || "").split(",").map(tag => tag.trim()).filter(Boolean),
-        images:imageUrls,
+        images:[],
         in_stock:form.get("in_stock") === "on",
         is_sample:false,
         is_active:true,
         is_orderable:false,
         featured:form.get("featured") === "on",
-        date_added:new Date().toISOString().slice(0,10),
-        updated_at:new Date().toISOString()
+        date_added:new Date().toISOString().slice(0,10)
       };
-      const {error: insertError} = await client.from("products").insert(product);
-      if (insertError) throw insertError;
-      stagingSaved = true;
-
-      const liveResult = await publishToProduction("publish", {
-        product,
-        stagingImageUrls: imageUrls
-      });
-      const liveImages = liveResult.product?.images || [];
-      const stageImageUpdate = await client.from("products")
-        .update({images:liveImages,updated_at:new Date().toISOString()})
-        .eq("id", id);
-      if (!stageImageUpdate.error) {
-        if (uploadedPaths.length) await client.storage.from(config.bucket).remove(uploadedPaths);
-        uploadedPaths.length = 0;
-      }
+      const request = new FormData();
+      request.append("action", "publish");
+      request.append("product", JSON.stringify(product));
+      files.forEach(file => request.append("images", file, file.name));
+      await publishToProduction("publish", request);
 
       productForm.reset();
       productForm.querySelector('[name="in_stock"]').checked = true;
       productForm.querySelector('[name="original_price"]').value = "0";
-      productMessage.textContent = "Published successfully. This product is now on the live KANGNAARA website. Customer ordering remains disabled.";
+      productMessage.textContent = "Saved directly to Production. This product is now on the live KANGNAARA website. Customer ordering remains disabled.";
       await loadProducts();
-    } catch (error) {
-      if (!stagingSaved && uploadedPaths.length) {
-        await client.storage.from(config.bucket).remove(uploadedPaths);
-      }
-      productMessage.textContent = stagingSaved
-        ? "Saved in Staging, but live publishing failed. " + (error.message || "Try publishing again.")
-        : (error.message || "Could not save product.");
-      if (stagingSaved) await loadProducts();
     } finally {
       saveButton.disabled = false;
       saveButton.textContent = "Publish to live website";
