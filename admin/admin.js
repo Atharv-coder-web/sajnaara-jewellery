@@ -481,6 +481,7 @@
       productMessage.textContent = stagingSaved
         ? "Saved in Staging, but live publishing failed. " + (error.message || "Try publishing again.")
         : (error.message || "Could not save product.");
+      if (stagingSaved) await loadProducts();
     } finally {
       saveButton.disabled = false;
       saveButton.textContent = "Publish to live website";
@@ -494,7 +495,7 @@
     signInForm.hidden = false;
     mfaPanel.hidden = true;
     authTitle.textContent = "Owner sign in";
-    authDescription.textContent = "Sign in to the isolated KANGNAARA Staging workspace.";
+    authDescription.textContent = "Sign in securely to manage the KANGNAARA catalogue and publish products to the live website.";
   });
 
   const date = new Intl.DateTimeFormat("en-IN", {weekday:"long",day:"numeric",month:"long",year:"numeric"});
