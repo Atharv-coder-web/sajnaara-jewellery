@@ -119,7 +119,7 @@ Deno.serve(async(req:Request)=>{
             original_price:source.original_price||0,description:source.description||"",details:source.details||"",
             material:source.material||"",colour:source.colour||"",size:source.size||"",tags:source.tags||[],
             images:liveImages,in_stock:source.in_stock===true,is_sample:false,is_active:true,is_orderable:false,
-            stock_quantity:0,low_stock_threshold:3,featured:source.featured===true,
+            stock_quantity:Number.isInteger(source.stock_quantity)?Math.max(0,source.stock_quantity):0,low_stock_threshold:Number.isInteger(source.low_stock_threshold)?Math.max(0,source.low_stock_threshold):3,featured:source.featured===true,
             date_added:source.date_added,updated_at:new Date().toISOString()
           };
           const {error}=await production.from("products").insert(product);
@@ -170,7 +170,7 @@ Deno.serve(async(req:Request)=>{
         date_added:/^\d{4}-\d{2}-\d{2}$/.test(String(source.date_added||""))?source.date_added:new Date().toISOString().slice(0,10),
         updated_at:new Date().toISOString()
       };
-      const {data,error}=await production.from("products").upsert(product,{onConflict:"id"}).select("*").single();
+      const {data,error}=await production.from("products").insert(product).select("*").single();
       if(error) throw new Error("The Production product could not be saved: "+error.message);
       return reply(200,{ok:true,product:data});
     } catch(error) {
