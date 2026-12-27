@@ -122,6 +122,14 @@
               <div class="list-heading"><div><p class="eyebrow">ADMIN CATALOGUE</p><h2>Products in Production catalogue</h2></div><button class="secondary-button" id="refreshProducts" type="button">Refresh</button></div>
               <label class="search-label">Search products<input id="productSearch" type="search" placeholder="Search by name or SKU"></label>
               <div class="table-wrap"><table class="products-table"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Status</th></tr></thead><tbody id="productsTableBody"><tr><td colspan="4">Sign in to load Production products.</td></tr></tbody></table></div>
+              <section class="image-manager" aria-labelledby="imageManagerTitle">
+                <div class="section-heading"><div><p class="eyebrow">PRODUCT MEDIA</p><h2 id="imageManagerTitle">Manage product photos</h2></div></div>
+                <label>Choose a product<select id="imageProductSelect"><option value="">Select a product</option></select></label>
+                <div id="currentProductImages" class="image-preview-grid"><p class="image-manager-hint">Choose a product to view its current photos.</p></div>
+                <label>Add more photos<input id="additionalProductImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Up to 5 photos per product, 5 MB each. Existing photos stay unless you mark them for removal.</small></label>
+                <button class="primary-button" id="saveProductImages" type="button">Save photo changes</button>
+                <p class="form-message" id="imageManagerMessage" role="status"></p>
+              </section>
             </section>
           </div>
         </section>

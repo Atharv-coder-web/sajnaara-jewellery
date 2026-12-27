@@ -72,6 +72,59 @@ Deno.serve(async(req:Request)=>{
 
     if(!ELEVATED_ROLES.has(profile.role)) return reply(403,{ok:false,error:"Your staff role cannot change the live catalogue."});
 
+    if(action==="update-images") {
+      if(!form) return reply(400,{ok:false,error:"Image updates require a multipart form."});
+      const id=safeText(form.get("product_id"),100);
+      if(!validId(id)) return reply(400,{ok:false,error:"Invalid product identifier."});
+      let keepImages:unknown;
+      try { keepImages=JSON.parse(String(form.get("keep_images")||"[]")); }
+      catch { return reply(400,{ok:false,error:"The retained photo list is invalid."}); }
+      if(!Array.isArray(keepImages)||keepImages.length>5||keepImages.some((url)=>typeof url!=="string"))
+        return reply(400,{ok:false,error:"The retained photo list is invalid."});
+      const {data:current,error:readError}=await production.from("products").select("images").eq("id",id).maybeSingle();
+      if(readError) throw readError;
+      if(!current) return reply(404,{ok:false,error:"Product not found in Production."});
+      const oldImages:string[]=Array.isArray(current.images)?current.images:[];
+      const keep=keepImages as string[];
+      if(new Set(keep).size!==keep.length||keep.some(url=>!oldImages.includes(url)))
+        return reply(400,{ok:false,error:"Only existing photos for this product can be retained."});
+      const files=form.getAll("images").filter((file):file is File=>file instanceof File&&file.size>0);
+      if(keep.length+files.length>5) return reply(400,{ok:false,error:"A product can have at most five photos."});
+      const uploadedPaths:string[]=[];
+      const newImages:string[]=[];
+      try {
+        for(let i=0;i<files.length;i++) {
+          const file=files[i];
+          if(!ALLOWED_TYPES.has(file.type)||file.size>MAX_IMAGE_BYTES)
+            throw new Error("Only JPG, PNG and WebP images up to 5 MB are accepted.");
+          const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+          const path=id+"/"+crypto.randomUUID()+"-"+i+"."+ext;
+          const {error:uploadError}=await production.storage.from(BUCKET).upload(path,new Uint8Array(await file.arrayBuffer()),{contentType:file.type,cacheControl:"3600",upsert:false});
+          if(uploadError) throw uploadError;
+          uploadedPaths.push(path);
+          newImages.push(production.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+        }
+        const nextImages=[...keep,...newImages];
+        const {data:updated,error:updateError}=await production.from("products").update({images:nextImages,updated_at:new Date().toISOString()}).eq("id",id).select("id,images").single();
+        if(updateError) throw updateError;
+        const removedPaths=oldImages.filter(url=>!keep.includes(url)).map(url=>{
+          const parsed=new URL(url);
+          const prefix="/storage/v1/object/public/"+BUCKET+"/";
+          if(parsed.origin!==productionUrl||!parsed.pathname.startsWith(prefix)) return null;
+          const path=decodeURIComponent(parsed.pathname.slice(prefix.length));
+          return path.startsWith(id+"/")?path:null;
+        }).filter((path):path is string=>Boolean(path));
+        if(removedPaths.length) {
+          const {error:removeError}=await production.storage.from(BUCKET).remove(removedPaths);
+          if(removeError) return reply(200,{ok:true,product:updated,warning:"Photo list saved, but an unused storage file could not be removed: "+removeError.message});
+        }
+        return reply(200,{ok:true,product:updated});
+      } catch(error) {
+        if(uploadedPaths.length) await production.storage.from(BUCKET).remove(uploadedPaths);
+        throw error;
+      }
+    }
+
     if(action==="archive") {
       const id=safeText(body?.id,100);
       if(!validId(id)) return reply(400,{ok:false,error:"Invalid product identifier."});
