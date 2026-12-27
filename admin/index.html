@@ -12,15 +12,16 @@
   <link rel="stylesheet" href="./admin.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script defer src="./staging-config.js"></script>
+  <script defer src="./publishing-config.js"></script>
   <script defer src="./admin.js"></script>
 </head>
 <body class="is-locked">
   <section class="auth-gate" id="authGate" aria-live="polite">
     <div class="auth-card">
-      <a class="brand auth-brand" href="./" aria-label="KANGNAARA Admin"><span class="brand-mark">K</span><span><strong>KANGNAARA</strong><small>JEWELLERY · STAGING ADMIN</small></span></a>
+      <a class="brand auth-brand" href="./" aria-label="KANGNAARA Admin"><span class="brand-mark">K</span><span><strong>KANGNAARA</strong><small>JEWELLERY · ADMIN WORKSPACE</small></span></a>
       <p class="eyebrow">SECURE WORKSPACE</p>
       <h1 id="authTitle">Owner sign in</h1>
-      <p class="auth-description" id="authDescription">Sign in to the isolated KANGNAARA Staging workspace.</p>
+      <p class="auth-description" id="authDescription">Sign in securely to manage the KANGNAARA catalogue and publish products to the live website.</p>
       <form id="signInForm" class="auth-form">
         <label>Email address<input id="signInEmail" type="email" autocomplete="username" required></label>
         <label>Password<input id="signInPassword" type="password" autocomplete="current-password" required></label>
@@ -34,7 +35,7 @@
         <button class="primary-button" id="verifyMfa" type="button">Verify and continue</button>
       </div>
       <p class="auth-error" id="authError" role="alert"></p>
-      <p class="auth-footnote">Staging only. Production data and the public storefront are not connected to this dashboard.</p>
+      <p class="auth-footnote">Product uploads publish to the live catalogue after secure staff verification. Customer ordering remains disabled.</p>
     </div>
   </section>
   <div class="app-shell">
@@ -55,7 +56,7 @@
         <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="environment"><i></i><span><b>STAGING</b><small>Preview environment</small></span></div>
+        <div class="environment"><i></i><span><b>STAGING + LIVE</b><small>Live catalogue publishing</small></span></div>
         <p>Phase 1A · Frontend groundwork</p>
       </div>
     </aside>
