@@ -13,6 +13,38 @@
   const doc = global.document;
   const esc = U.esc;
 
+  function renderCollectionMosaic() {
+    const grid = doc.getElementById("collectionMosaic");
+    if (!grid) return;
+    const visible = S.products.filter(function (p) {
+      return U.isProductVisible(p) && Array.isArray(p.images) && p.images.length;
+    });
+    const picks = [];
+    function add(category) {
+      const item = visible.find(function (p) { return p.category === category && !picks.includes(p); });
+      if (item) picks.push(item);
+    }
+    add("necklaces");
+    add("earrings");
+    add("bangles");
+    visible.forEach(function (p) { if (picks.length < 3 && !picks.includes(p)) picks.push(p); });
+    const panels = [
+      {cls:"collection-panel--large",label:"THE KANGNAARA EDIT",title:"Timeless Elegance",href:"shop.html",fallback:"champagne"},
+      {cls:"collection-panel--top",label:"MADE TO BE NOTICED",title:"Statement Earrings",href:"shop.html?category=earrings",fallback:"rose"},
+      {cls:"collection-panel--bottom",label:"FINISH YOUR LOOK",title:"Necklace Sets",href:"shop.html?category=necklaces",fallback:"gold"}
+    ];
+    grid.innerHTML = panels.map(function (panel,index) {
+      const product = picks[index];
+      const tone = S.productTones[index % S.productTones.length];
+      const fallback = U.placeholderImage("featured",tone);
+      const src = product && product.images[0] ? product.images[0] : fallback;
+      const alt = product ? product.name : panel.title;
+      return '<a class="collection-panel '+panel.cls+'" href="'+panel.href+'">'+
+        U.imgHtml(src,alt,fallback,{lazy:index!==0})+
+        '<span class="collection-panel-copy"><small>'+panel.label+'</small><strong>'+panel.title+'</strong></span></a>';
+    }).join("");
+  }
+
   function renderCategories() {
     const grid = doc.getElementById("categoryGrid");
     if (!grid) { return; }
@@ -63,6 +95,7 @@
     grid.innerHTML = list.map(function (p) { return U.productCardHtml(p); }).join("");
   }
 
+  renderCollectionMosaic();
   renderCategories();
   renderFeatured();
 
