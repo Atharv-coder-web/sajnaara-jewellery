@@ -122,10 +122,16 @@
     if (!config) return;
     const message = document.getElementById("excelMessage");
     try {
-      if (!client) throw new Error("Sign in to the Staging workspace before exporting.");
-      const result = await client.from(config.table).select(config.columns.join(",")).limit(5000);
-      if (result.error) throw result.error;
-      const rows = result.data || [];
+      if (!client) throw new Error("Sign in to the Admin workspace before exporting.");
+      let rows;
+      if (kind === "products" || kind === "stock") {
+        const live = await publishToProduction("list", {});
+        rows = (live.products || []).map(product => Object.fromEntries(config.columns.map(key => [key, product[key]])));
+      } else {
+        const result = await client.from(config.table).select(config.columns.join(",")).limit(5000);
+        if (result.error) throw result.error;
+        rows = result.data || [];
+      }
       const csv = [config.columns.map(csvCell).join(","), ...rows.map(row => config.columns.map(key => csvCell(row[key])).join(","))].join("\r\n");
       const blob = new Blob(["\ufeff", csv], {type:"text/csv;charset=utf-8"});
       const url = URL.createObjectURL(blob);
