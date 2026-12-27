@@ -38,19 +38,27 @@
 
   <main id="main">
 
-    <!-- EDITORIAL COLLECTION HERO -->
-    <section class="collection-hero" aria-labelledby="hero-title">
-      <div class="collection-heading">
-        <p class="eyebrow">KANGNAARA JEWELLERY</p>
-        <h1 id="hero-title">The Art of Adornment</h1>
-        <p>Discover pieces that make every occasion feel special</p>
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Jewellery for the days you dress up</h1>
+          <p class="hero-lead">Explore a preview of traditional Indian-inspired artificial jewellery. Message us on WhatsApp if you have a question about the store.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="shop.html">Shop the collection</a>
+            <a class="btn btn-outline" href="#" data-wa-link data-wa-message="Hello Kangnaara Jewellery, I would like to know more about your jewellery.">Chat on WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="arch-frame">
+            <div class="arch">
+              <!-- Add the approved Kangnaara hero photograph here when it is ready. -->
+              <span class="arch-placeholder">Kangnaara Jewellery<br>Traditional Indian-inspired designs</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="collection-mosaic container" id="collectionMosaic" aria-label="Featured jewellery collections">
-        <a class="collection-panel collection-panel--large" href="shop.html"><span class="collection-panel-copy"><small>THE KANGNAARA EDIT</small><strong>Timeless Elegance</strong></span></a>
-        <a class="collection-panel collection-panel--top" href="shop.html?category=earrings"><span class="collection-panel-copy"><small>MADE TO BE NOTICED</small><strong>Statement Earrings</strong></span></a>
-        <a class="collection-panel collection-panel--bottom" href="shop.html?category=necklaces"><span class="collection-panel-copy"><small>FINISH YOUR LOOK</small><strong>Necklace Sets</strong></span></a>
-      </div>
-      <div class="collection-hero-link"><a class="btn btn-outline" href="shop.html">Explore all collections</a></div>
     </section>
 
     <!-- CATEGORIES (filled by js/home.js) -->
@@ -64,6 +72,21 @@
         </div>
         <div class="category-grid" id="categoryGrid"></div>
       </div>
+    </section>
+
+    <!-- EDITORIAL COLLECTION MOSAIC: positioned between categories and featured products -->
+    <section class="collection-hero" aria-labelledby="collection-title">
+      <div class="collection-heading">
+        <p class="eyebrow">KANGNAARA JEWELLERY</p>
+        <h2 id="collection-title">Explore Our Collections</h2>
+        <p>Discover pieces that make every occasion feel special</p>
+      </div>
+      <div class="collection-mosaic container" id="collectionMosaic" aria-label="Featured jewellery collections">
+        <a class="collection-panel collection-panel--large" href="shop.html"><span class="collection-panel-copy"><small>THE KANGNAARA EDIT</small><strong>Timeless Elegance</strong></span></a>
+        <a class="collection-panel collection-panel--top" href="shop.html?category=earrings"><span class="collection-panel-copy"><small>MADE TO BE NOTICED</small><strong>Statement Earrings</strong></span></a>
+        <a class="collection-panel collection-panel--bottom" href="shop.html?category=necklaces"><span class="collection-panel-copy"><small>FINISH YOUR LOOK</small><strong>Necklace Sets</strong></span></a>
+      </div>
+      <div class="collection-hero-link"><a class="btn btn-outline" href="shop.html">Explore all collections</a></div>
     </section>
 
     <!-- FEATURED PRODUCTS (filled by js/home.js) -->
