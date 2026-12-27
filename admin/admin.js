@@ -17,6 +17,32 @@
   const productsTableBody = document.getElementById("productsTableBody");
   const productSearch = document.getElementById("productSearch");
   const productsMetric = document.getElementById("productsMetric");
+  let selectedProductImageFiles = [];
+  const newProductImageInput = productForm.querySelector('[name="images"]');
+  const newProductImagePreviews = document.getElementById("newProductImagePreviews");
+
+  function renderNewProductImagePreviews() {
+    newProductImagePreviews.innerHTML = selectedProductImageFiles.map((file,index) => {
+      const url=URL.createObjectURL(file);
+      return '<div class="new-image-preview"><img src="'+url+'" alt="Selected product photo '+(index+1)+'"><span>'+escapeHtml(file.name)+'</span><button type="button" data-remove-new-image="'+index+'" aria-label="Remove '+escapeHtml(file.name)+'">Remove</button></div>';
+    }).join("");
+  }
+
+  newProductImageInput.addEventListener("change", () => {
+    selectedProductImageFiles=[...newProductImageInput.files].filter(file=>file.size>0);
+    renderNewProductImagePreviews();
+  });
+
+  newProductImagePreviews.addEventListener("click", event => {
+    const button=event.target.closest("[data-remove-new-image]");
+    if(!button) return;
+    selectedProductImageFiles.splice(Number(button.dataset.removeNewImage),1);
+    const transfer=new DataTransfer();
+    selectedProductImageFiles.forEach(file=>transfer.items.add(file));
+    newProductImageInput.files=transfer.files;
+    renderNewProductImagePreviews();
+  });
+
 
   const navButtons = [...document.querySelectorAll("[data-view]")];
   const views = [...document.querySelectorAll(".view")];
@@ -476,7 +502,7 @@
     const sku = String(form.get("sku") || "").trim().toUpperCase();
     const name = String(form.get("name") || "").trim();
     const id = sku.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const files = [...(form.getAll("images") || [])].filter(file => file && file.size > 0);
+    const files = selectedProductImageFiles.filter(file => file && file.size > 0);
     try {
       if (!id) throw new Error("Enter a valid SKU.");
       if (files.length > 5) throw new Error("A product can have at most five images.");
@@ -517,6 +543,8 @@
       await publishToProduction("publish", request);
 
       productForm.reset();
+      selectedProductImageFiles = [];
+      newProductImagePreviews.innerHTML = "";
       productForm.querySelector('[name="in_stock"]').checked = true;
       productForm.querySelector('[name="original_price"]').value = "0";
       productMessage.textContent = "Saved directly to Production. This product is now on the live KANGNAARA website. Customer ordering remains disabled.";
