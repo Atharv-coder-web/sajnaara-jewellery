@@ -21,10 +21,14 @@
   const newProductImageInput = productForm.querySelector('[name="images"]');
   const newProductImagePreviews = document.getElementById("newProductImagePreviews");
 
+  let newProductPreviewUrls = [];
   function renderNewProductImagePreviews() {
+    newProductPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+    newProductPreviewUrls = [];
     newProductImagePreviews.innerHTML = selectedProductImageFiles.map((file,index) => {
       const url=URL.createObjectURL(file);
-      return '<div class="new-image-preview"><img src="'+url+'" alt="Selected product photo '+(index+1)+'"><span>'+escapeHtml(file.name)+'</span><button type="button" data-remove-new-image="'+index+'" aria-label="Remove '+escapeHtml(file.name)+'">Remove</button></div>';
+      newProductPreviewUrls.push(url);
+      return '<div class="new-image-preview"><img src="'+url+'" alt="Selected product photo '+(index+1)+'"><button class="remove-image-cross" type="button" data-remove-new-image="'+index+'" aria-label="Remove photo '+(index+1)+'" title="Remove photo">×</button><span>'+escapeHtml(file.name)+'</span></div>';
     }).join("");
   }
 
