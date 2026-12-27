@@ -340,6 +340,7 @@
     }
     productsMetric.textContent = String(allProducts.length);
     renderProducts();
+    refreshImageProductOptions();
   }
 
   function renderProducts() {
@@ -372,6 +373,82 @@
 
   productSearch.addEventListener("input", renderProducts);
   document.getElementById("refreshProducts").addEventListener("click", loadProducts);
+
+  const imageProductSelect = document.getElementById("imageProductSelect");
+  const currentProductImages = document.getElementById("currentProductImages");
+  const additionalProductImages = document.getElementById("additionalProductImages");
+  const imageManagerMessage = document.getElementById("imageManagerMessage");
+  const saveProductImages = document.getElementById("saveProductImages");
+
+  function renderImageManager() {
+    const product = allProducts.find(item => item.id === imageProductSelect.value);
+    if (!product) {
+      currentProductImages.innerHTML = '<p class="image-manager-hint">Choose a product to view its current photos.</p>';
+      return;
+    }
+    const images = Array.isArray(product.images) ? product.images : [];
+    currentProductImages.innerHTML = images.length ? images.map((url,index) =>
+      '<label class="image-preview"><img src="' + escapeHtml(url) + '" alt="Product photo ' + (index+1) + '" loading="lazy"><span><input type="checkbox" data-remove-image="' + index + '"> Remove photo</span></label>'
+    ).join("") : '<p class="image-manager-hint">This product has no photos yet. Add some below.</p>';
+  }
+
+  function refreshImageProductOptions() {
+    const selected = imageProductSelect.value;
+    imageProductSelect.innerHTML = '<option value="">Select a product</option>' + allProducts.map(product =>
+      '<option value="' + escapeHtml(product.id) + '">' + escapeHtml(product.name) + ' (' + escapeHtml(product.sku) + ')</option>'
+    ).join("");
+    if (allProducts.some(product => product.id === selected)) imageProductSelect.value = selected;
+    renderImageManager();
+  }
+
+  imageProductSelect.addEventListener("change", () => {
+    imageManagerMessage.textContent = "";
+    additionalProductImages.value = "";
+    renderImageManager();
+  });
+
+  saveProductImages.addEventListener("click", async () => {
+    const product = allProducts.find(item => item.id === imageProductSelect.value);
+    if (!product) { imageManagerMessage.textContent = "Select a product first."; return; }
+    const existing = Array.isArray(product.images) ? product.images : [];
+    const removed = [...currentProductImages.querySelectorAll("[data-remove-image]:checked")].map(input => Number(input.dataset.removeImage));
+    const keepImages = existing.filter((_,index) => !removed.includes(index));
+    const files = [...(additionalProductImages.files || [])].filter(file => file && file.size > 0);
+    if (keepImages.length + files.length > 5) {
+      imageManagerMessage.textContent = "A product can have at most five photos. Remove a photo or choose fewer new ones.";
+      return;
+    }
+    if (files.some(file => !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5*1024*1024)) {
+      imageManagerMessage.textContent = "Use JPG, PNG or WebP photos, up to 5 MB each.";
+      return;
+    }
+    if (!removed.length && !files.length) {
+      imageManagerMessage.textContent = "No photo changes to save.";
+      return;
+    }
+    saveProductImages.disabled = true;
+    saveProductImages.textContent = "Saving photos…";
+    imageManagerMessage.textContent = "";
+    try {
+      const request = new FormData();
+      request.append("action","update-images");
+      request.append("product_id",product.id);
+      request.append("keep_images",JSON.stringify(keepImages));
+      files.forEach(file => request.append("images",file,file.name));
+      await publishToProduction("update-images",request);
+      additionalProductImages.value = "";
+      imageManagerMessage.textContent = "Product photos updated in Production and on the live catalogue.";
+      await loadProducts();
+      imageProductSelect.value = product.id;
+      renderImageManager();
+    } catch(error) {
+      imageManagerMessage.textContent = error.message || "Could not update product photos.";
+    } finally {
+      saveProductImages.disabled = false;
+      saveProductImages.textContent = "Save photo changes";
+    }
+  });
+
 
   productsTableBody.addEventListener("click", async event => {
     const button = event.target.closest("[data-archive]");
