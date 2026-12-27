@@ -322,6 +322,9 @@
   async function loadProducts() {
     productsTableBody.innerHTML = '<tr><td colspan="4">Loading products…</td></tr>';
     try {
+      // Import any eligible products created by the older Staging-first flow.
+      // The Production function skips IDs already present, so this is safe to repeat.
+      await publishToProduction("migrate-staging", {});
       const result = await publishToProduction("list", {});
       allProducts = result.products || [];
     } catch (error) {
@@ -435,6 +438,8 @@
       productForm.querySelector('[name="original_price"]').value = "0";
       productMessage.textContent = "Saved directly to Production. This product is now on the live KANGNAARA website. Customer ordering remains disabled.";
       await loadProducts();
+    } catch (error) {
+      productMessage.textContent = error.message || "Could not save product to Production.";
     } finally {
       saveButton.disabled = false;
       saveButton.textContent = "Publish to live website";
