@@ -35,7 +35,7 @@
         <button class="primary-button" id="verifyMfa" type="button">Verify and continue</button>
       </div>
       <p class="auth-error" id="authError" role="alert"></p>
-      <p class="auth-footnote">Product uploads publish to the live catalogue after secure staff verification. Customer ordering remains disabled.</p>
+      <p class="auth-footnote">Product records and images are saved directly in Production after secure staff verification. Staging is not used for catalogue writes.</p>
     </div>
   </section>
   <div class="app-shell">
@@ -74,9 +74,9 @@
             <div><p class="eyebrow">CONTROL CENTRE</p><h1>Good afternoon.</h1><p class="subheading">Your KANGNAARA workspace, with live catalogue publishing.</p></div>
             <span class="date-label" id="todayLabel"></span>
           </div>
-          <div class="notice"><span class="notice-icon">i</span><div><b>Connected catalogue workspace</b><p>Admin operations stay protected in Staging. New products and archive actions are securely published to the live website.</p></div></div>
+          <div class="notice"><span class="notice-icon">i</span><div><b>Connected catalogue workspace</b><p>Admin sign-in and operational modules stay protected in Staging. The product catalogue is read and written directly in Production.</p></div></div>
           <div class="metric-grid">
-            <article class="metric-card"><span>PRODUCTS</span><strong id="productsMetric">—</strong><small>Products in Staging catalogue</small></article>
+            <article class="metric-card"><span>PRODUCTS</span><strong id="productsMetric">—</strong><small>Products in Production catalogue</small></article>
             <article class="metric-card"><span>ORDERS</span><strong>—</strong><small>Order module not enabled</small></article>
             <article class="metric-card"><span>INVENTORY ALERTS</span><strong>—</strong><small>Inventory module not enabled</small></article>
             <article class="metric-card"><span>TEAM MEMBERS</span><strong>—</strong><small>Role data not connected</small></article>
@@ -119,9 +119,9 @@
               </form>
             </section>
             <section class="product-list-panel">
-              <div class="list-heading"><div><p class="eyebrow">ADMIN CATALOGUE</p><h2>Products managed in Admin</h2></div><button class="secondary-button" id="refreshProducts" type="button">Refresh</button></div>
+              <div class="list-heading"><div><p class="eyebrow">ADMIN CATALOGUE</p><h2>Products in Production catalogue</h2></div><button class="secondary-button" id="refreshProducts" type="button">Refresh</button></div>
               <label class="search-label">Search products<input id="productSearch" type="search" placeholder="Search by name or SKU"></label>
-              <div class="table-wrap"><table class="products-table"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Status</th></tr></thead><tbody id="productsTableBody"><tr><td colspan="4">Sign in to load Staging products.</td></tr></tbody></table></div>
+              <div class="table-wrap"><table class="products-table"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Status</th></tr></thead><tbody id="productsTableBody"><tr><td colspan="4">Sign in to load Production products.</td></tr></tbody></table></div>
             </section>
           </div>
         </section>
