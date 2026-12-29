@@ -1,0 +1,9 @@
+name = "kangnaara-ai-shopping"
+main = "src/index.js"
+compatibility_date = "2026-12-29"
+
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGINS = "https://kangnaara.in,https://www.kangnaara.in"
