@@ -115,10 +115,16 @@ function deterministicMatches(message, products) {
   const budgetMatch = q.match(/(?:under|below|upto|up to|within|less than|के अंदर|तक|से कम)\s*₹?\s*(\d{2,6})/i) ||
     q.match(/₹\s*(\d{2,6})\s*(?:के अंदर|तक|से कम)/i);
   const budget = budgetMatch ? Number(budgetMatch[1]) : null;
-  return products.filter(product =>
-    (!category || product.category === category) &&
-    (budget == null || product.price <= budget)
-  ).slice(0, 4);
+  const occasionTerms = ["wedding", "bridal", "shaadi", "shadi", "festive", "festival", "party", "gift", "birthday", "शादी", "त्योहार", "पार्टी", "गिफ्ट"];
+  const occasion = occasionTerms.find(term => q.includes(term));
+  const browseIntent = /jewell|jewel|product|collection|show|recommend|suggest|browse|shopping|गहने|ज्वेलरी|दिखाओ|बताओ/.test(q);
+  if (!category && budget == null && !occasion && !browseIntent) return [];
+  return products.filter(product => {
+    const haystack = [product.name, product.description, product.details, ...(product.tags || [])].join(" ").toLowerCase();
+    return (!category || product.category === category) &&
+      (budget == null || product.price <= budget) &&
+      (!occasion || haystack.includes(occasion));
+  }).slice(0, 4);
 }
 
 function extractModelText(result) {
@@ -155,7 +161,7 @@ async function answer(env, message, history, products) {
     "Use only facts present in the catalogue. Never invent a product, price, material, colour, size, discount, policy or stock status.",
     "All listed items are artificial/imitation jewellery. Never describe them as solid gold, genuine diamonds or precious gemstones unless the catalogue explicitly says so.",
     "The catalogue does not guarantee current stock or ordering. Never say an item is in stock or orderable. Tell customers to confirm availability and ordering with the team on WhatsApp.",
-    "If no exact product matches, say so honestly and ask one helpful clarifying question.",
+    "For questions about delivery, returns, payments, care or other policies, do not invent policy details; direct the customer to the published website policy pages or WhatsApp team. If no exact product matches, say so honestly and ask one helpful clarifying question.",
     "Return ONLY valid JSON with this shape: {\"message\":\"customer-facing reply\",\"product_ids\":[\"id-from-catalogue\"]}.",
     "Select at most four product IDs from the supplied catalogue. Use an empty array if no product is relevant.",
     "Do not return HTML, Markdown code fences, links, or prices for products outside the catalogue."
