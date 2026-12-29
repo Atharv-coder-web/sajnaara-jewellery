@@ -22,8 +22,11 @@ jobs:
       - name: Install test dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Validate Admin JavaScript syntax
-        run: node --check admin/admin.js
+      - name: Validate JavaScript syntax
+        run: |
+          node --check admin/admin.js
+          node --check js/ai-shopping-assistant.js
+          node --check cloudflare/ai-shopping-agent/src/index.js
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
