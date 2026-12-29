@@ -473,6 +473,31 @@
     meta.content = "noindex, nofollow";
   }
 
+  function loadAIShoppingAssistant() {
+    if (doc.getElementById("kangnaara-ai-config-loader")) { return; }
+    const configScript = doc.createElement("script");
+    configScript.id = "kangnaara-ai-config-loader";
+    configScript.src = new URL("js/ai-shopping-config.js", doc.baseURI).href;
+    configScript.onload = function () {
+      const aiConfig = global.KANGNAARA_AI_CONFIG || {};
+      if (!aiConfig.endpoint) { return; }
+      if (!doc.querySelector('link[data-kangnaara-ai-css]')) {
+        const stylesheet = doc.createElement("link");
+        stylesheet.rel = "stylesheet";
+        stylesheet.href = new URL("css/ai-shopping-assistant.css", doc.baseURI).href;
+        stylesheet.setAttribute("data-kangnaara-ai-css", "true");
+        doc.head.appendChild(stylesheet);
+      }
+      if (!doc.getElementById("kangnaara-ai-script")) {
+        const assistant = doc.createElement("script");
+        assistant.id = "kangnaara-ai-script";
+        assistant.src = new URL("js/ai-shopping-assistant.js", doc.baseURI).href;
+        doc.body.appendChild(assistant);
+      }
+    };
+    doc.head.appendChild(configScript);
+  }
+
   function init() {
     applyCatalogueRobots();
     mount();
@@ -484,6 +509,7 @@
     refreshBadges();
     renderDrawer();
     if (S.whatsapp) { S.whatsapp.bindLinks(doc); }
+    loadAIShoppingAssistant();
   }
 
   S.ui = Object.freeze({ toast: toast, openDrawer: openDrawer, closeDrawer: closeDrawer, refreshBadges: refreshBadges });
