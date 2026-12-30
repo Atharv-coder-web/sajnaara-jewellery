@@ -874,3 +874,29 @@ test("Shop product cards stay readable on iPad portrait and landscape", async ({
     expect(cardWidth, `product card too narrow at ${viewport.width}px viewport`).toBeGreaterThanOrEqual(190);
   }
 });
+
+
+test("Clearance Corner page is discoverable and explains limited-time offers", async ({ page }) => {
+  await page.goto("/clearance.html");
+  await expect(page).toHaveTitle(/Clearance Corner \| KANGNAARA JEWELLERY/);
+  await expect(page.getByRole("heading", { name: "Clearance Corner", level: 1 })).toBeVisible();
+  await expect(page.locator("#clearanceGrid")).toContainText("No active offers right now");
+  await expect(page.locator("#mainNav a").filter({ hasText: "Clearance Corner" })).toHaveAttribute("href", "clearance.html");
+});
+
+test("Clearance Corner page has no horizontal overflow on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/clearance.html");
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  expect(widths.content, "Clearance Corner horizontal overflow").toBeLessThanOrEqual(widths.viewport);
+});
+
+test("Admin Dashboard exposes Clearance Corner only as a dedicated management view", async ({ page }) => {
+  await page.goto("/admin/");
+  await expect(page.locator('.nav-link[data-view="clearance"]')).toContainText("Clearance Corner");
+  await expect(page.locator("#clearanceForm")).toHaveCount(1);
+  await expect(page.locator("#clearanceProduct")).toHaveCount(1);
+});
