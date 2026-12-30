@@ -72,6 +72,34 @@ Deno.serve(async(req:Request)=>{
 
     if(!ELEVATED_ROLES.has(profile.role)) return reply(403,{ok:false,error:"Your staff role cannot change the live catalogue."});
 
+    if(action==="set-clearance") {
+      const id=safeText(body?.id,100);
+      const enabled=body?.enabled===true;
+      const price=Number(body?.price);
+      const startsAt=String(body?.starts_at||"");
+      const endsAt=String(body?.ends_at||"");
+      if(!validId(id)) return reply(400,{ok:false,error:"Invalid product identifier."});
+      const {data:current,error:readError}=await production.from("products").select("id,price").eq("id",id).maybeSingle();
+      if(readError) throw readError;
+      if(!current) return reply(404,{ok:false,error:"Product not found in Production."});
+      if(enabled) {
+        const start=Date.parse(startsAt),end=Date.parse(endsAt);
+        if(!Number.isSafeInteger(price)||price<1||price>=Number(current.price))
+          return reply(400,{ok:false,error:"Clearance price must be a whole number below the regular price."});
+        if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)
+          return reply(400,{ok:false,error:"Choose a valid offer start and end time. The end must be later than the start."});
+      }
+      const {data,error}=await production.from("products").update({
+        clearance_enabled:enabled,
+        clearance_price:enabled?price:null,
+        clearance_starts_at:enabled?new Date(startsAt).toISOString():null,
+        clearance_ends_at:enabled?new Date(endsAt).toISOString():null,
+        updated_at:new Date().toISOString()
+      }).eq("id",id).select("*").single();
+      if(error) throw error;
+      return reply(200,{ok:true,product:data});
+    }
+
     if(action==="update-images") {
       if(!form) return reply(400,{ok:false,error:"Image updates require a multipart form."});
       const id=safeText(form.get("product_id"),100);
