@@ -135,6 +135,24 @@
           </div>
         </section>
 
+          <section class="module-panel clearance-admin-panel">
+            <div class="section-heading"><div><p class="eyebrow">LIMITED-TIME OFFERS</p><h2>Clearance Corner</h2></div></div>
+            <p class="subheading">Set a special price and offer window for an existing Production product. The original catalogue price remains unchanged.</p>
+            <form id="clearanceForm" class="module-form">
+              <div class="form-grid">
+                <label>Product<select id="clearanceProduct" name="product_id" required><option value="">Choose a product</option></select></label>
+                <label>Clearance price (₹)<input id="clearancePrice" name="price" type="number" min="1" step="1" required></label>
+                <label>Offer starts<input id="clearanceStarts" name="starts_at" type="datetime-local" required></label>
+                <label>Offer ends<input id="clearanceEnds" name="ends_at" type="datetime-local" required></label>
+              </div>
+              <label class="check-label"><input id="clearanceEnabled" name="enabled" type="checkbox" checked> Enable this limited-time offer</label>
+              <button class="primary-button" type="submit">Save clearance offer</button>
+              <p class="form-message" id="clearanceMessage" role="status"></p>
+            </form>
+            <div class="table-wrap"><table class="module-table"><thead><tr><th>Product</th><th>Offer price</th><th>Offer window</th><th>Status</th></tr></thead><tbody id="clearanceAdminBody"><tr><td colspan="4">Loading offers…</td></tr></tbody></table></div>
+          </section>
+        </section>
+
         <section class="view" id="view-orders">
           <div class="page-heading"><div><p class="eyebrow">SALES OPERATIONS</p><h1>Orders</h1><p class="subheading">Track customer order intent and fulfilment.</p></div></div>
           <div class="empty-panel"><span class="empty-symbol">▤</span><h2>Order workflows are not enabled</h2><p>No order records or customer information are loaded in this preview. The order schema and access policies require a separate approved phase.</p><span class="tag">FUTURE PHASE</span></div>
