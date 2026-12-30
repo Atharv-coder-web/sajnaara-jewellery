@@ -423,8 +423,9 @@
     const body = document.getElementById("clearanceAdminBody");
     const offers = allProducts.filter(product => product.clearance_enabled);
     body.innerHTML = offers.length ? offers.map(product => {
-      const active = product.clearance_ends_at && Date.parse(product.clearance_ends_at) > Date.now();
-      return '<tr><td><b>' + escapeHtml(product.name) + '</b><small>' + escapeHtml(product.sku) + '</small></td><td>₹' + Number(product.clearance_price||0).toLocaleString("en-IN") + '</td><td>' + escapeHtml(new Date(product.clearance_starts_at).toLocaleString("en-IN")) + '<small>to ' + escapeHtml(new Date(product.clearance_ends_at).toLocaleString("en-IN")) + '</small></td><td>' + (active ? "Scheduled / active" : "Expired") + ' <button class="text-button" type="button" data-disable-clearance="' + escapeHtml(product.id) + '">Remove</button></td></tr>';
+      const start = Date.parse(product.clearance_starts_at), end = Date.parse(product.clearance_ends_at), now = Date.now();
+      const status = end <= now ? "Expired" : start > now ? "Scheduled" : "Active";
+      return '<tr><td><b>' + escapeHtml(product.name) + '</b><small>' + escapeHtml(product.sku) + '</small></td><td>₹' + Number(product.clearance_price||0).toLocaleString("en-IN") + '</td><td>' + escapeHtml(new Date(product.clearance_starts_at).toLocaleString("en-IN")) + '<small>to ' + escapeHtml(new Date(product.clearance_ends_at).toLocaleString("en-IN")) + '</small></td><td>' + status + ' <button class="text-button" type="button" data-disable-clearance="' + escapeHtml(product.id) + '">Remove</button></td></tr>';
     }).join("") : '<tr><td colspan="4">No clearance offers configured.</td></tr>';
   }
   clearanceProduct?.addEventListener("change", () => {
@@ -444,10 +445,11 @@
     button.disabled = true;
     try {
       if (!product) throw new Error("Choose a Production product.");
+      const enabled = document.getElementById("clearanceEnabled").checked;
       const price = Number(document.getElementById("clearancePrice").value);
-      if (!Number.isSafeInteger(price) || price < 1 || price >= Number(product.price)) throw new Error("Clearance price must be a whole number below the regular price.");
-      if (!starts || !ends || Date.parse(ends) <= Date.parse(starts)) throw new Error("Offer end must be later than its start.");
-      const result = await publishToProduction("set-clearance", {id,enabled:document.getElementById("clearanceEnabled").checked,price,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString()});
+      if (enabled && (!Number.isSafeInteger(price) || price < 1 || price >= Number(product.price))) throw new Error("Clearance price must be a whole number below the regular price.");
+      if (enabled && (!starts || !ends || Date.parse(ends) <= Date.parse(starts))) throw new Error("Offer end must be later than its start.");
+      const result = await publishToProduction("set-clearance", {id,enabled,price:enabled?price:0,starts_at:enabled?new Date(starts).toISOString():"",ends_at:enabled?new Date(ends).toISOString():""});
       const index = allProducts.findIndex(item => item.id === id);
       if (index >= 0) allProducts[index] = result.product;
       document.getElementById("clearanceMessage").textContent = "Clearance offer saved in Production.";
