@@ -24,6 +24,9 @@
       isSample:row.is_sample!==false, isActive:row.is_active===true,
       isOrderable:row.is_orderable===true,
       inStock:row.in_stock!==false, featured:row.featured===true,
+      clearanceEnabled:row.clearance_enabled===true,
+      clearancePrice:Number(row.clearance_price)||0,
+      clearanceEndsAt:String(row.clearance_ends_at||""),
       dateAdded:String(row.date_added||""), order:index
     });
   }
