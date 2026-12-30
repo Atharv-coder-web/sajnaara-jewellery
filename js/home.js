@@ -45,6 +45,23 @@
     }).join("");
   }
 
+  function renderClearanceCorner() {
+    const section = doc.getElementById("clearanceCorner");
+    const grid = doc.getElementById("clearanceHomeGrid");
+    if (!section || !grid) return;
+    const now = Date.now();
+    const offers = S.products.filter(function (p) {
+      return p.clearanceEnabled && p.clearancePrice > 0 && p.clearancePrice < p.price && p.clearanceStartsAt && Date.parse(p.clearanceStartsAt) <= now && p.clearanceEndsAt && Date.parse(p.clearanceEndsAt) > now && U.isProductVisible(p);
+    }).slice(0, 4);
+    if (!offers.length) { section.hidden = true; return; }
+    section.hidden = false;
+    grid.innerHTML = offers.map(function (p) {
+      const oldPrice = p.price;
+      const offer = Object.assign({}, p, {price:p.clearancePrice, originalPrice:oldPrice, badge:"CLEARANCE"});
+      return U.productCardHtml(offer).replace("Preview only", "Limited-time offer");
+    }).join("");
+  }
+
   function renderCategories() {
     const grid = doc.getElementById("categoryGrid");
     if (!grid) { return; }
@@ -96,6 +113,7 @@
   }
 
   renderCollectionMosaic();
+  renderClearanceCorner();
   renderCategories();
   renderFeatured();
 

@@ -36,7 +36,8 @@
     const onShop = page === "shop.html";
     const list = [
       { label: "Home", href: "index.html", current: page === "index.html" },
-      { label: "Shop all", href: "shop.html", current: onShop && !category && !saved }
+      { label: "Shop all", href: "shop.html", current: onShop && !category && !saved },
+      { label: "Clearance Corner", href: "clearance.html", current: page === "clearance.html" }
     ];
     config.categories.forEach(function (c) {
       list.push({ label: c.name, href: U.shopUrl({ category: c.id }), current: onShop && category === c.id && !saved });

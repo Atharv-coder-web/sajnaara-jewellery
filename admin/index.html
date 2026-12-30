@@ -48,6 +48,7 @@
       <nav class="nav" aria-label="Admin sections">
         <button class="nav-link active" data-view="overview"><span class="nav-icon">◫</span>Overview</button>
         <button class="nav-link" data-view="products"><span class="nav-icon">◇</span>Products</button>
+        <button class="nav-link" data-view="clearance"><span class="nav-icon">✧</span>Clearance Corner</button>
         <button class="nav-link" data-view="orders"><span class="nav-icon">▤</span>Orders</button>
         <button class="nav-link" data-view="inventory"><span class="nav-icon">▦</span>Inventory</button>
         <button class="nav-link" data-view="staff"><span class="nav-icon">♙</span>Staff access</button>
@@ -133,6 +134,26 @@
               </section>
             </section>
           </div>
+        </section>
+
+        <section class="view" id="view-clearance">
+          <div class="page-heading"><div><p class="eyebrow">LIMITED-TIME OFFERS</p><h1>Clearance Corner</h1><p class="subheading">Manage special prices and expiry windows for existing Production products.</p></div></div>
+          <section class="module-panel clearance-admin-panel">
+            <div class="section-heading"><div><p class="eyebrow">LIMITED-TIME OFFERS</p><h2>Clearance Corner</h2></div></div>
+            <p class="subheading">Set a special price and offer window for an existing Production product. The original catalogue price remains unchanged.</p>
+            <form id="clearanceForm" class="module-form">
+              <div class="form-grid">
+                <label>Product<select id="clearanceProduct" name="product_id" required><option value="">Choose a product</option></select></label>
+                <label>Clearance price (₹)<input id="clearancePrice" name="price" type="number" min="1" step="1" required></label>
+                <label>Offer starts<input id="clearanceStarts" name="starts_at" type="datetime-local" required></label>
+                <label>Offer ends<input id="clearanceEnds" name="ends_at" type="datetime-local" required></label>
+              </div>
+              <label class="check-label"><input id="clearanceEnabled" name="enabled" type="checkbox" checked> Enable this limited-time offer</label>
+              <button class="primary-button" type="submit">Save clearance offer</button>
+              <p class="form-message" id="clearanceMessage" role="status"></p>
+            </form>
+            <div class="table-wrap"><table class="module-table"><thead><tr><th>Product</th><th>Offer price</th><th>Offer window</th><th>Status</th></tr></thead><tbody id="clearanceAdminBody"><tr><td colspan="4">Loading offers…</td></tr></tbody></table></div>
+          </section>
         </section>
 
         <section class="view" id="view-orders">
