@@ -51,7 +51,7 @@
     if (!section || !grid) return;
     const now = Date.now();
     const offers = S.products.filter(function (p) {
-      return p.clearanceEnabled && p.clearancePrice > 0 && p.clearancePrice < p.price && p.clearanceEndsAt && Date.parse(p.clearanceEndsAt) > now && U.isProductVisible(p);
+      return p.clearanceEnabled && p.clearancePrice > 0 && p.clearancePrice < p.price && p.clearanceStartsAt && Date.parse(p.clearanceStartsAt) <= now && p.clearanceEndsAt && Date.parse(p.clearanceEndsAt) > now && U.isProductVisible(p);
     }).slice(0, 4);
     if (!offers.length) { section.hidden = true; return; }
     section.hidden = false;
