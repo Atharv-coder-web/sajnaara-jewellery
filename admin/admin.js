@@ -52,7 +52,7 @@
   const views = [...document.querySelectorAll(".view")];
   const crumb = document.getElementById("crumbLabel");
   const sidebar = document.getElementById("sidebar");
-  const labels = {overview:"Overview",products:"Products",orders:"Orders",inventory:"Inventory",staff:"Staff access",team:"Our Team",settings:"Settings",excel:"Excel & exports"};
+  const labels = {overview:"Overview",products:"Products",clearance:"Clearance Corner",orders:"Orders",inventory:"Inventory",staff:"Staff access",team:"Our Team",settings:"Settings",excel:"Excel & exports"};
   let permittedViews = new Set(Object.keys(labels));
   let client = null;
   let pendingFactorId = null;
@@ -118,9 +118,9 @@
 
   function applyRoleAccess() {
     const roleViews = {
-      owner: ["overview","products","orders","inventory","staff","settings","excel", "team"],
-      ceo: ["overview","products","orders","inventory","staff","settings","excel", "team"],
-      manager: ["overview","products","orders","inventory","excel", "team"],
+      owner: ["overview","products","clearance","orders","inventory","staff","settings","excel", "team"],
+      ceo: ["overview","products","clearance","orders","inventory","staff","settings","excel", "team"],
+      manager: ["overview","products","clearance","orders","inventory","excel", "team"],
       label_manager: ["overview","products","orders", "team"],
       excel_manager: ["overview","excel", "team"],
       packing_manager: ["overview","orders", "team"],
