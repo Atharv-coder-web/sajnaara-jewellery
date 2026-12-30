@@ -132,6 +132,8 @@
     });
     const editor = document.querySelector("#productForm")?.closest(".product-editor");
     if (editor) editor.hidden = !["owner","ceo","manager"].includes(currentRole);
+    const clearancePanel = document.querySelector(".clearance-admin-panel");
+    if (clearancePanel) clearancePanel.hidden = !["owner","ceo","manager"].includes(currentRole);
     const productList = document.querySelector("#view-products .product-list-panel");
     if (productList) productList.hidden = !["owner","ceo","manager","label_manager","staff"].includes(currentRole);
     if (!permittedViews.has(crumb.textContent.toLowerCase())) showView("overview");
@@ -371,6 +373,7 @@
     productsMetric.textContent = String(allProducts.length);
     renderProducts();
     refreshImageProductOptions();
+    renderClearanceAdmin();
   }
 
   function renderProducts() {
@@ -402,6 +405,73 @@
   }
 
   productSearch.addEventListener("input", renderProducts);
+  const clearanceForm = document.getElementById("clearanceForm");
+  const clearanceProduct = document.getElementById("clearanceProduct");
+  function localDateTime(value) {
+    if (!value) return "";
+    const d = new Date(value);
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0,16);
+  }
+  function renderClearanceAdmin() {
+    if (!clearanceProduct) return;
+    const selected = clearanceProduct.value;
+    clearanceProduct.innerHTML = '<option value="">Choose a product</option>' + allProducts
+      .filter(product => !product.is_sample && product.is_active)
+      .map(product => '<option value="' + escapeHtml(product.id) + '">' + escapeHtml(product.name) + ' (' + escapeHtml(product.sku) + ')</option>').join("");
+    if (allProducts.some(product => product.id === selected)) clearanceProduct.value = selected;
+    const body = document.getElementById("clearanceAdminBody");
+    const offers = allProducts.filter(product => product.clearance_enabled);
+    body.innerHTML = offers.length ? offers.map(product => {
+      const active = product.clearance_ends_at && Date.parse(product.clearance_ends_at) > Date.now();
+      return '<tr><td><b>' + escapeHtml(product.name) + '</b><small>' + escapeHtml(product.sku) + '</small></td><td>₹' + Number(product.clearance_price||0).toLocaleString("en-IN") + '</td><td>' + escapeHtml(new Date(product.clearance_starts_at).toLocaleString("en-IN")) + '<small>to ' + escapeHtml(new Date(product.clearance_ends_at).toLocaleString("en-IN")) + '</small></td><td>' + (active ? "Scheduled / active" : "Expired") + ' <button class="text-button" type="button" data-disable-clearance="' + escapeHtml(product.id) + '">Remove</button></td></tr>';
+    }).join("") : '<tr><td colspan="4">No clearance offers configured.</td></tr>';
+  }
+  clearanceProduct?.addEventListener("change", () => {
+    const product = allProducts.find(item => item.id === clearanceProduct.value);
+    document.getElementById("clearancePrice").value = product?.clearance_price || "";
+    document.getElementById("clearanceStarts").value = product?.clearance_starts_at ? localDateTime(product.clearance_starts_at) : localDateTime(new Date().toISOString());
+    document.getElementById("clearanceEnds").value = product?.clearance_ends_at ? localDateTime(product.clearance_ends_at) : "";
+    document.getElementById("clearanceEnabled").checked = product?.clearance_enabled !== false;
+  });
+  clearanceForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = clearanceProduct.value;
+    const button = clearanceForm.querySelector("button[type=submit]");
+    const product = allProducts.find(item => item.id === id);
+    const starts = document.getElementById("clearanceStarts").value;
+    const ends = document.getElementById("clearanceEnds").value;
+    button.disabled = true;
+    try {
+      if (!product) throw new Error("Choose a Production product.");
+      const price = Number(document.getElementById("clearancePrice").value);
+      if (!Number.isSafeInteger(price) || price < 1 || price >= Number(product.price)) throw new Error("Clearance price must be a whole number below the regular price.");
+      if (!starts || !ends || Date.parse(ends) <= Date.parse(starts)) throw new Error("Offer end must be later than its start.");
+      const result = await publishToProduction("set-clearance", {id,enabled:document.getElementById("clearanceEnabled").checked,price,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString()});
+      const index = allProducts.findIndex(item => item.id === id);
+      if (index >= 0) allProducts[index] = result.product;
+      document.getElementById("clearanceMessage").textContent = "Clearance offer saved in Production.";
+      renderClearanceAdmin();
+    } catch (error) {
+      document.getElementById("clearanceMessage").textContent = error.message || "Could not save clearance offer.";
+    } finally { button.disabled = false; }
+  });
+  document.getElementById("clearanceAdminBody")?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-disable-clearance]");
+    if (!button) return;
+    button.disabled = true;
+    try {
+      const product = allProducts.find(item => item.id === button.dataset.disableClearance);
+      if (!product) throw new Error("Product not found. Refresh the catalogue.");
+      const result = await publishToProduction("set-clearance", {id:product.id,enabled:false,price:0,starts_at:"",ends_at:""});
+      const index = allProducts.findIndex(item => item.id === product.id);
+      if (index >= 0) allProducts[index] = result.product;
+      document.getElementById("clearanceMessage").textContent = "Product removed from Clearance Corner.";
+      renderClearanceAdmin();
+    } catch (error) { document.getElementById("clearanceMessage").textContent = error.message || "Could not remove offer."; }
+    finally { button.disabled = false; }
+  });
+
   document.getElementById("refreshProducts").addEventListener("click", loadProducts);
 
   const imageProductSelect = document.getElementById("imageProductSelect");
