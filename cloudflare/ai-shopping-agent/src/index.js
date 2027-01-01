@@ -74,7 +74,11 @@ async function loadProducts(env) {
       apikey: env.SUPABASE_ANON_KEY,
     }
   });
-  if (!response.ok) throw new Error("Production catalogue request failed: " + response.status);
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 1200);
+    console.error("KANGNAARA catalogue HTTP failure", response.status, detail);
+    throw new Error("Production catalogue request failed: " + response.status);
+  }
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error("Production catalogue returned invalid data.");
   return rows.filter(row =>
@@ -241,6 +245,7 @@ export default {
         catalogue_count: products.length
       }, 200, headers);
     } catch (error) {
+      console.error("KANGNAARA catalogue load failed", error && error.message ? error.message : String(error));
       return json({
         error: "The KANGNAARA catalogue is temporarily unavailable. Please try again shortly."
       }, 503, headers);
