@@ -7,3 +7,5 @@ binding = "AI"
 
 [vars]
 ALLOWED_ORIGINS = "https://kangnaara.in,https://www.kangnaara.in"
+SUPABASE_ANON_KEY = "sb_publishable_W_-EFzGQGR6UD3eXgvRCrg_AHTOshYS"
+SUPABASE_URL = "https://qbaiphvglqkvidbzqwha.supabase.co"
