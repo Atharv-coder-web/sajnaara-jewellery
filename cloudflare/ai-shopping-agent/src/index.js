@@ -72,7 +72,6 @@ async function loadProducts(env) {
   const response = await fetch(url.toString(), {
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
-      Authorization: "Bearer " + env.SUPABASE_ANON_KEY
     }
   });
   if (!response.ok) throw new Error("Production catalogue request failed: " + response.status);
