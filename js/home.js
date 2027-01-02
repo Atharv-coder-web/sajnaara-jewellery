@@ -13,6 +13,20 @@
   const doc = global.document;
   const esc = U.esc;
 
+  function renderHeroImage() {
+    const arch = doc.querySelector(".hero .arch");
+    if (!arch || !Array.isArray(S.products)) return;
+    const candidates = S.products.filter(function (p) {
+      return U.isProductVisible(p) && Array.isArray(p.images) && p.images.length && p.images[0];
+    });
+    const product = candidates.find(function (p) { return p.featured; }) ||
+      candidates.find(function (p) { return p.category === "necklaces"; }) || candidates[0];
+    if (!product) return;
+    const fallback = U.placeholderImage("featured", (S.productTones || ["champagne"])[0]);
+    arch.innerHTML = U.imgHtml(product.images[0], product.name, fallback);
+    arch.classList.add("arch--has-image");
+  }
+
   function renderCollectionMosaic() {
     const grid = doc.getElementById("collectionMosaic");
     if (!grid) return;
@@ -95,6 +109,7 @@
     grid.innerHTML = list.map(function (p) { return U.productCardHtml(p); }).join("");
   }
 
+  renderHeroImage();
   renderCollectionMosaic();
   renderCategories();
   renderFeatured();
