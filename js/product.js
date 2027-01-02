@@ -74,9 +74,11 @@
   setDescription(product.description);
 
   if (crumbs) {
+    // Keep the breadcrumb focused on navigation. The product name is already
+    // the page H1, so repeating it here creates a misleading extra title line.
     crumbs.innerHTML = '<ol><li><a href="index.html">Home</a></li><li><a href="shop.html">Shop</a></li>' +
       (category ? '<li><a href="' + esc(U.shopUrl({ category: category.id })) + '">' + esc(category.name) + '</a></li>' : '') +
-      '<li aria-current="page">' + esc(product.name) + '</li></ol>';
+      '</ol>';
   }
 
   /* ---------- Draw the page ---------- */
