@@ -1,0 +1,22 @@
+/* KANGNAARA homepage finishing details */
+.hero-kicker {
+  margin-bottom: 1rem;
+  color: var(--gold-deep);
+  font: 500 .72rem var(--font-body);
+  letter-spacing: .2em;
+}
+.hero-copy h1 { max-width: 12ch; }
+.hero-visual { position: relative; }
+.arch--has-image { background: var(--champagne); }
+.arch--has-image img { object-position: center 30%; }
+.hero-visual-note {
+  margin: 1.2rem 0 0;
+  color: var(--gold-deep);
+  font: italic 1.15rem var(--font-display);
+  letter-spacing: .02em;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .hero-kicker { font-size: .65rem; margin-bottom: .65rem; }
+  .hero-visual-note { margin-top: .85rem; font-size: 1rem; }
+}
