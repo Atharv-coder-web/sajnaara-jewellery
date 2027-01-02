@@ -18,13 +18,68 @@
     if (!arch || !Array.isArray(S.products)) return;
     const candidates = S.products.filter(function (p) {
       return U.isProductVisible(p) && Array.isArray(p.images) && p.images.length && p.images[0];
+    }).sort(function (a, b) {
+      return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
     });
-    const product = candidates.find(function (p) { return p.featured; }) ||
-      candidates.find(function (p) { return p.category === "necklaces"; }) || candidates[0];
-    if (!product) return;
-    const fallback = U.placeholderImage("featured", (S.productTones || ["champagne"])[0]);
-    arch.innerHTML = U.imgHtml(product.images[0], product.name, fallback);
-    arch.classList.add("arch--has-image");
+    const slides = [];
+    const seen = new Set();
+    candidates.forEach(function (product) {
+      product.images.forEach(function (src) {
+        if (src && !seen.has(src) && slides.length < 7) {
+          seen.add(src);
+          slides.push({ src: src, alt: product.name || "KANGNAARA jewellery" });
+        }
+      });
+    });
+    if (!slides.length) return;
+
+    arch.classList.add("arch--has-image", "arch-carousel");
+    arch.innerHTML =
+      '<img class="arch-carousel-image" src="' + esc(slides[0].src) + '" alt="' + esc(slides[0].alt) + '" width="800" height="1000" decoding="async">' +
+      (slides.length > 1 ?
+        '<button class="arch-carousel-arrow arch-carousel-prev" type="button" aria-label="Previous jewellery image">&#8249;</button>' +
+        '<button class="arch-carousel-arrow arch-carousel-next" type="button" aria-label="Next jewellery image">&#8250;</button>' +
+        '<div class="arch-carousel-dots" role="group" aria-label="Choose jewellery image">' +
+        slides.map(function (_, i) {
+          return '<button type="button" class="arch-carousel-dot' + (i === 0 ? ' is-active' : '') + '" data-slide="' + i + '" aria-label="Show image ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
+        }).join("") + '</div>' : '');
+
+    if (slides.length < 2) return;
+    const image = arch.querySelector(".arch-carousel-image");
+    const dots = Array.from(arch.querySelectorAll(".arch-carousel-dot"));
+    let active = 0;
+    let timer = null;
+    function show(index) {
+      active = (index + slides.length) % slides.length;
+      image.classList.add("is-changing");
+      global.setTimeout(function () {
+        image.src = slides[active].src;
+        image.alt = slides[active].alt;
+        image.classList.remove("is-changing");
+      }, 160);
+      dots.forEach(function (dot, i) {
+        dot.classList.toggle("is-active", i === active);
+        if (i === active) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    }
+    function stop() { if (timer) global.clearInterval(timer); timer = null; }
+    function start() {
+      stop();
+      if (!global.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        timer = global.setInterval(function () { show(active + 1); }, 5000);
+      }
+    }
+    arch.querySelector(".arch-carousel-prev").addEventListener("click", function () { show(active - 1); start(); });
+    arch.querySelector(".arch-carousel-next").addEventListener("click", function () { show(active + 1); start(); });
+    dots.forEach(function (dot) {
+      dot.addEventListener("click", function () { show(Number(dot.getAttribute("data-slide"))); start(); });
+    });
+    arch.addEventListener("mouseenter", stop);
+    arch.addEventListener("mouseleave", start);
+    arch.addEventListener("focusin", stop);
+    arch.addEventListener("focusout", start);
+    start();
   }
 
   function renderCollectionMosaic() {
