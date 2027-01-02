@@ -132,7 +132,7 @@ function deterministicMatches(message, products) {
 
 function extractModelText(result) {
   if (typeof result === "string") return result;
-  return result && (result.response || result.output_text || result.text) || "";
+  return result?.choices?.[0]?.message?.content || result?.response || result?.output_text || result?.text || "";
 }
 
 function parseModelAnswer(raw) {
