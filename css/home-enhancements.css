@@ -20,3 +20,21 @@
   .hero-kicker { font-size: .65rem; margin-bottom: .65rem; }
   .hero-visual-note { margin-top: .85rem; font-size: 1rem; }
 }
+
+/* Arched catalogue slideshow */
+.arch-carousel { isolation: isolate; }
+.arch-carousel-image { opacity: 1; transition: opacity .32s ease; object-fit: cover; object-position: center 30%; }
+.arch-carousel-image.is-changing { opacity: .35; }
+.arch-carousel-arrow {
+  position: absolute; z-index: 3; top: 50%; display: grid; place-items: center;
+  width: 2.5rem; height: 2.5rem; border: 1px solid rgba(255,255,255,.75);
+  border-radius: 50%; background: rgba(42,32,24,.48); color: #fff;
+  font: 2rem/1 var(--font-body); transform: translateY(-50%); cursor: pointer;
+}
+.arch-carousel-prev { left: .85rem; }
+.arch-carousel-next { right: .85rem; }
+.arch-carousel-dots { position: absolute; z-index: 3; left: 0; right: 0; bottom: 1rem; display: flex; justify-content: center; gap: .5rem; }
+.arch-carousel-dot { width: .48rem; height: .48rem; padding: 0; border: 1px solid #fff; border-radius: 50%; background: rgba(42,32,24,.3); cursor: pointer; }
+.arch-carousel-dot.is-active { background: #fff; transform: scale(1.2); }
+.arch-carousel-arrow:focus-visible, .arch-carousel-dot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .arch-carousel-image { transition: none; } }
