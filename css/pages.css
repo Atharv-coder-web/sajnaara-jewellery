@@ -209,6 +209,26 @@
 .results-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; color: var(--ink-soft); }
 .shop-results .product-grid { grid-template-columns: repeat(3, 1fr); }
 
+/* Product breadcrumbs: keep navigation compact and on one line where possible. */
+.breadcrumbs { margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.breadcrumbs li { display: inline-flex; align-items: center; min-width: 0; }
+.breadcrumbs li + li::before {
+  content: "/";
+  margin-right: 0.45rem;
+  color: var(--gold);
+}
+.breadcrumbs a { color: var(--ink-soft); }
+.breadcrumbs a:hover { color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
+
 /* =========================================================
    Product detail page
    ========================================================= */
