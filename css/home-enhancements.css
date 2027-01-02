@@ -40,67 +40,9 @@
 @media (prefers-reduced-motion: reduce) { .arch-carousel-image { transition: none; } }
 
 
-/* KANGNAARA floral finishing: quiet botanical line art, never over product imagery */
-.hero-inner { z-index: 1; }
-.hero::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: -34px;
-  bottom: -74px;
-  width: clamp(130px, 19vw, 245px);
-  aspect-ratio: 360 / 460;
-  background: url("../assets/images/kangnaara-floral-line-art.svg") center / contain no-repeat;
-  opacity: .34;
-  pointer-events: none;
-}
-.collection-hero {
-  position: relative;
-  overflow: hidden;
-}
-.collection-hero::before,
-.collection-hero::after {
-  content: "";
-  position: absolute;
-  width: clamp(105px, 14vw, 180px);
-  aspect-ratio: 360 / 460;
-  background: url("../assets/images/kangnaara-floral-line-art.svg") center / contain no-repeat;
-  opacity: .24;
-  pointer-events: none;
-}
-.collection-hero::before {
-  top: 8px;
-  right: -28px;
-}
-.collection-hero::after {
-  bottom: 12px;
-  left: -30px;
-  transform: scaleX(-1) rotate(-8deg);
-}
-.collection-heading,
-.collection-mosaic,
-.collection-hero-link {
-  position: relative;
-  z-index: 1;
-}
-@media (max-width: 767px) {
-  .hero::after {
-    width: 112px;
-    left: -24px;
-    bottom: -32px;
-    opacity: .23;
-  }
-  .collection-hero::before,
-  .collection-hero::after {
-    width: 86px;
-    opacity: .18;
-  }
-}
 
-
-/* Floral visibility pass: place botanical accents in the visible hero corners
-   and repeat the motif gently through the homepage sections. */
-.hero { isolation: isolate; }
+/* KANGNAARA botanical florals: soft white blossom sprays inspired by the reference */
+.hero { position: relative; isolation: isolate; overflow: hidden; }
 .hero-inner { position: relative; z-index: 2; }
 .hero::after {
   content: "";
@@ -109,12 +51,11 @@
   inset: 0;
   background-image:
     url("../assets/images/kangnaara-floral-line-art.svg"),
-    url("../assets/images/kangnaara-floral-line-art.svg"),
-    url("../assets/images/kangnaara-floral-line-art.svg");
+    url("../assets/images/kangnaara-floral-branch-flipped.svg");
   background-repeat: no-repeat;
-  background-size: 150px auto, 112px auto, 132px auto;
-  background-position: left 12px bottom 10px, right 16px top 14px, right 36% bottom -45px;
-  opacity: .48;
+  background-size: 205px 262px, 190px 243px;
+  background-position: right -18px top -10px, left -18px bottom -35px;
+  opacity: .88;
   pointer-events: none;
 }
 .collection-hero {
@@ -123,10 +64,10 @@
   isolation: isolate;
   background-image:
     url("../assets/images/kangnaara-floral-line-art.svg"),
-    url("../assets/images/kangnaara-floral-line-art.svg");
+    url("../assets/images/kangnaara-floral-branch-flipped.svg");
   background-repeat: no-repeat;
-  background-size: 150px auto, 150px auto;
-  background-position: left -26px top 8px, right -26px bottom 8px;
+  background-size: 150px 192px, 150px 192px;
+  background-position: right -24px top -14px, left -24px bottom -18px;
 }
 .collection-heading, .collection-mosaic, .collection-hero-link {
   position: relative;
@@ -137,24 +78,23 @@
   overflow: hidden;
   background-image:
     url("../assets/images/kangnaara-floral-line-art.svg"),
-    url("../assets/images/kangnaara-floral-line-art.svg");
+    url("../assets/images/kangnaara-floral-branch-flipped.svg");
   background-repeat: no-repeat;
-  background-size: 118px auto, 118px auto;
-  background-position: left -32px center, right -32px center;
+  background-size: 116px 148px, 116px 148px;
+  background-position: right -35px top -24px, left -35px bottom -24px;
 }
-.trust-grid { position: relative; }
 @media (max-width: 767px) {
   .hero::after {
-    background-size: 94px auto, 76px auto, 0 0;
-    background-position: left -14px bottom 6px, right -10px top 6px, center;
-    opacity: .42;
+    background-size: 126px 161px, 118px 151px;
+    background-position: right -30px top -8px, left -30px bottom -24px;
+    opacity: .78;
   }
   .collection-hero {
-    background-size: 92px auto, 92px auto;
-    background-position: left -24px top 4px, right -24px bottom 4px;
+    background-size: 105px 134px, 105px 134px;
+    background-position: right -28px top -12px, left -28px bottom -12px;
   }
   .story {
-    background-size: 72px auto, 72px auto;
-    background-position: left -32px center, right -32px center;
+    background-size: 82px 105px, 82px 105px;
+    background-position: right -34px top -16px, left -34px bottom -16px;
   }
 }
